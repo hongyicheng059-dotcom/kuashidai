@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "predev": "npm run build:nav",
+    "build": "npm run build:nav && npm run build:landing",
+    "build:landing": "vite build",
+    "build:nav": "vite build --config vite.nav.config.js",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>跨时代</title>
+<link rel="stylesheet" href="nav.css">
+<script>document.documentElement.classList.add('has-float-nav');</script>
 <script src="sdk/aps-sdk.v1.js"></script>
 <style>
   :root{
@@ -318,6 +320,10 @@
   .tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
   .tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
   @media (min-width:640px){.tabbar{border-radius:0 0 32px 32px;}}
+
+  /* 悬浮胶囊导航接管底部，原 Tab 栏隐藏并让出安全距离 */
+  html.has-float-nav .tabbar{display:none;}
+  html.has-float-nav .views{padding-bottom:104px;}
 
   .toast{
     position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translate(-50%,10px);
@@ -3645,5 +3651,6 @@ d.appendChild(t);d.appendChild(x);
 // 但产物结构由模型生成，留一道兜底。
 if(document.body)document.body.appendChild(d);
 }catch(e){}})();</script>
+<script src="nav.js"></script>
 </body>
 </html>
