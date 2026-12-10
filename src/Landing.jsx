@@ -32,7 +32,7 @@ export default function Landing() {
         transition={{ duration: 1, ease: EASE }}
       >
         <motion.h1
-          className="select-none text-[64px] leading-none font-black tracking-[0.12em] text-[#0B0B0C] sm:text-[76px]"
+          className="select-none text-[64px] leading-none font-black tracking-[0.12em] text-[#1D1D1F] sm:text-[76px]"
           style={{ marginRight: '-0.12em' }}
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -42,8 +42,8 @@ export default function Landing() {
         </motion.h1>
 
         <motion.p
-          className="mt-7 select-none text-[12px] font-normal tracking-[0.36em] text-[#AEB6BA]"
-          style={{ marginRight: '-0.36em' }}
+          className="mt-7 select-none text-[12.5px] font-normal tracking-[0.34em] text-[#6E6E73]"
+          style={{ marginRight: '-0.34em' }}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
@@ -56,11 +56,11 @@ export default function Landing() {
         <motion.button
           type="button"
           onClick={enter}
-          className="h-14 w-4/5 max-w-[420px] rounded-full bg-black text-[17px] font-medium tracking-[0.08em] text-white shadow-[0_12px_32px_rgba(0,0,0,0.14)] outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F7]"
+          className="h-14 w-4/5 max-w-[420px] rounded-full bg-black text-[17px] font-medium tracking-[0.06em] text-white shadow-[0_10px_24px_rgba(0,0,0,0.10)] outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-black/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F7]"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-          whileTap={{ scale: 0.975 }}
+          whileTap={{ scale: 0.95 }}
         >
           进入
         </motion.button>
