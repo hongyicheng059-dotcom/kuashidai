@@ -186,6 +186,56 @@
   .match-card .mc-desc{margin:0;font-size:14.5px;line-height:1.75;color:var(--muted);}
   .match-empty{background:var(--surface);border-radius:var(--r-lg);padding:30px 22px;text-align:center;font-size:14px;color:var(--muted);line-height:1.8;box-shadow:var(--shadow-card);}
 
+  /* 分段控件：查专业库 / MBTI */
+  .seg{
+    display:flex;background:#ECECEE;border-radius:999px;padding:4px;gap:4px;margin:0 0 18px;
+  }
+  .seg-btn{
+    flex:1;appearance:none;border:0;background:transparent;font-family:inherit;
+    font-size:13.5px;font-weight:600;color:var(--muted);padding:9px 10px;border-radius:999px;
+    cursor:pointer;min-height:38px;
+    transition:background-color 300ms ease, color 300ms ease, box-shadow 300ms ease, transform 300ms cubic-bezier(.2,.8,.3,1);
+  }
+  .seg-btn:active{transform:scale(.96);}
+  .seg-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .seg-btn[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(17,17,19,0.08);}
+
+  /* 专业库列表 */
+  .major-list{display:flex;flex-direction:column;gap:10px;}
+  .major-card{
+    width:100%;text-align:left;appearance:none;border:0;font-family:inherit;background:var(--surface);
+    border-radius:var(--r-lg);padding:18px 18px 16px;box-shadow:var(--shadow-card);cursor:pointer;
+    display:flex;flex-direction:column;gap:9px;color:var(--ink);
+    transition:transform 300ms cubic-bezier(.2,.8,.3,1), background-color 300ms ease;
+  }
+  .major-card:hover{background:#FCFCFD;}
+  .major-card:active{transform:scale(.98);}
+  .major-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .major-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+  .major-name{font-size:17px;font-weight:700;letter-spacing:-.01em;}
+  .major-code{flex:none;font-size:12px;color:var(--muted-2);letter-spacing:.06em;font-variant-numeric:tabular-nums;}
+  .major-meta{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);}
+  .major-meta .dot{color:#C7C7CC;}
+
+  /* 专业详情 */
+  .major-hero .mh-name{margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.022em;color:var(--ink);}
+  .major-hero .mh-sub{margin:9px 0 0;font-size:13.5px;color:var(--muted);letter-spacing:.02em;font-variant-numeric:tabular-nums;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 4px;}
+  .stat-cell{background:#F5F5F7;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:5px;}
+  .stat-k{font-size:11.5px;color:var(--muted);letter-spacing:.04em;}
+  .stat-v{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
+  .sec-title{margin:26px 0 9px;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.08em;}
+  .sec-body{margin:0;font-size:15px;line-height:1.8;color:#3A3A3C;letter-spacing:.01em;}
+  .tag-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+  .tag{padding:7px 12px;border-radius:999px;background:#F5F5F7;color:#3A3A3C;font-size:12.5px;font-weight:500;letter-spacing:.01em;}
+  .major-src{
+    display:inline-flex;align-items:center;gap:5px;margin-top:24px;font-size:12.5px;
+    color:var(--muted);text-decoration:none;border-bottom:1px solid #E5E5EA;padding-bottom:1px;
+    transition:color 300ms ease, border-color 300ms ease;
+  }
+  .major-src:hover{color:var(--ink);border-color:#C7C7CC;}
+
+
   /* 搜索框 */
   .search-note{
     margin:0 4px 10px;font-size:12px;line-height:1.7;color:var(--muted-2);
@@ -751,19 +801,41 @@
     <!-- 探索地图 -->
     <section class="view" id="view-explore" role="tabpanel" aria-labelledby="tab-explore">
       <div class="view-head" style="padding-bottom:14px">
-        <h1 class="view-title">测一测你适合什么专业</h1>
-        <p class="view-sub">点中你的 MBTI，看看哪几个专业和你对得上。想直接手输也行。</p>
+        <h1 class="view-title" id="exploreTitle">查专业库</h1>
+        <p class="view-sub" id="exploreSub">按专业代码整理，点开看课程、性别比例与适合人群。</p>
       </div>
 
-      <div class="mbti-scroll" id="mbtiScroll" role="group" aria-label="MBTI 类型"></div>
-
-      <div class="mbti-manual">
-        <label class="visually-hidden" for="mbtiInput">手动输入 MBTI 代码</label>
-        <input class="mbti-input" id="mbtiInput" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="手动输入，如 INFP">
-        <button class="btn-ghost" id="mbtiGo" type="button">查看</button>
+      <div class="seg" role="tablist" aria-label="探索方式">
+        <button class="seg-btn" id="segMbti" type="button" role="tab" aria-selected="false" data-mode="mbti">MBTI 测专业</button>
+        <button class="seg-btn" id="segLibrary" type="button" role="tab" aria-selected="true" data-mode="library">查专业库</button>
       </div>
 
-      <div id="mbtiResult" style="margin-top:6px"></div>
+      <div id="paneLibrary">
+        <div class="major-list" id="majorList"></div>
+      </div>
+
+      <div id="paneMbti" hidden>
+        <div class="mbti-scroll" id="mbtiScroll" role="group" aria-label="MBTI 类型"></div>
+
+        <div class="mbti-manual">
+          <label class="visually-hidden" for="mbtiInput">手动输入 MBTI 代码</label>
+          <input class="mbti-input" id="mbtiInput" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="手动输入，如 INFP">
+          <button class="btn-ghost" id="mbtiGo" type="button">查看</button>
+        </div>
+
+        <div id="mbtiResult" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <!-- 专业详情 -->
+    <section class="view" id="view-major" role="region">
+      <div class="detail-top">
+        <button class="back-btn" id="majorBack" type="button" aria-label="返回专业库">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <span class="detail-top-title">专业</span>
+      </div>
+      <div id="majorBody"></div>
     </section>
 
     <!-- 平行时空 -->
@@ -1140,7 +1212,7 @@
 
   /* ============ 常量 ============ */
   var TABS = ['guide', 'explore', 'community', 'me'];
-  var ALL_VIEWS = ['guide', 'explore', 'community', 'me', 'detail', 'mine', 'auth', 'admin'];
+  var ALL_VIEWS = ['guide', 'explore', 'community', 'me', 'detail', 'mine', 'auth', 'admin', 'major'];
 
   var CHAT_COLL = 'bp_chat_v1';
   var LIKE_COLL = 'bp_likes_v1';
@@ -1225,7 +1297,7 @@
   }
 
   /* ============ 路由 ============ */
-  var VALID_ROUTES = TABS.concat(['detail', 'mine', 'auth', 'admin']);
+  var VALID_ROUTES = TABS.concat(['detail', 'mine', 'auth', 'admin', 'major']);
 
   function parseHash() {
     var raw = (location.hash || '').replace(/^#\/?/, '').trim();
@@ -1277,6 +1349,11 @@
   }
 
   function goTrip(route, param, push) {
+    if (route === 'major') {
+      if (!param) { goTrip('explore', '', push); return; }
+      openMajor(param, push === true);
+      return;
+    }
     if (route === 'detail') {
       if (!param) { goTrip('community', '', push); return; }
       openDetail(param, push === true);
@@ -1527,6 +1604,162 @@
     }
     box.innerHTML = html;
   }
+
+  /* ============ 探索地图：专业库 ============ */
+  var exploreMode = 'library';
+  var majors = [];
+  var majorsState = 'idle';
+  var pendingMajor = '';
+
+  var EXPLORE_HEAD = {
+    library: { title: '查专业库', sub: '按专业代码整理，点开看课程、性别比例与适合人群。' },
+    mbti: { title: '测一测你适合什么专业', sub: '点中你的 MBTI，看看哪几个专业和你对得上。想直接手输也行。' }
+  };
+
+  function setExploreMode(mode) {
+    exploreMode = mode === 'mbti' ? 'mbti' : 'library';
+    var head = EXPLORE_HEAD[exploreMode];
+    var title = $('exploreTitle'), sub = $('exploreSub');
+    if (title) title.textContent = head.title;
+    if (sub) sub.textContent = head.sub;
+    var segMbti = $('segMbti'), segLib = $('segLibrary');
+    if (segMbti) segMbti.setAttribute('aria-selected', exploreMode === 'mbti' ? 'true' : 'false');
+    if (segLib) segLib.setAttribute('aria-selected', exploreMode === 'library' ? 'true' : 'false');
+    var paneMbti = $('paneMbti'), paneLib = $('paneLibrary');
+    if (paneMbti) paneMbti.hidden = exploreMode !== 'mbti';
+    if (paneLib) paneLib.hidden = exploreMode !== 'library';
+    if (exploreMode === 'library') loadMajors();
+  }
+
+  function loadMajors() {
+    if (majorsState === 'loading' || majorsState === 'done') return;
+    majorsState = 'loading';
+    renderMajorList();
+    fetch('data/majors_full.json', { cache: 'force-cache' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (list) {
+        majors = Array.isArray(list) ? list : [];
+        majorsState = 'done';
+        renderMajorList();
+        if (pendingMajor) { var code = pendingMajor; pendingMajor = ''; openMajor(code, false); }
+      })
+      .catch(function () {
+        majorsState = 'error';
+        renderMajorList();
+        if (pendingMajor) { pendingMajor = ''; toast('专业库没能加载出来'); goTrip('explore', '', false); }
+      });
+  }
+
+  function majorCardHtml(m) {
+    var meta = [];
+    if (m.degree) meta.push('<span>' + esc(m.degree) + '</span>');
+    if (m.years) meta.push('<span class="dot">·</span><span>' + esc(m.years) + '</span>');
+    return '<button class="major-card" type="button" data-code="' + esc(m.code || '') + '">' +
+      '<div class="major-row">' +
+        '<span class="major-name">' + esc(m.name || '未命名专业') + '</span>' +
+        '<span class="major-code">' + esc(m.code || '') + '</span>' +
+      '</div>' +
+      '<div class="major-meta">' + meta.join('') + '</div>' +
+    '</button>';
+  }
+
+  function renderMajorList() {
+    var box = $('majorList');
+    if (!box) return;
+    if (majorsState === 'idle' || majorsState === 'loading') {
+      box.innerHTML = '<div class="match-empty">正在加载专业库…</div>';
+      return;
+    }
+    if (majorsState === 'error') {
+      box.innerHTML = '<div class="match-empty">专业库没能加载出来，<br>检查一下网络后刷新再试。</div>';
+      return;
+    }
+    if (!majors.length) {
+      box.innerHTML = '<div class="match-empty">这里还没有收录专业。</div>';
+      return;
+    }
+    var html = '';
+    majors.forEach(function (m) { html += majorCardHtml(m); });
+    box.innerHTML = html;
+  }
+
+  function tagBlock(label, arr) {
+    if (!arr || !arr.length) return '';
+    return '<h2 class="sec-title">' + esc(label) + '</h2><div class="tag-wrap">' +
+      arr.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') +
+    '</div>';
+  }
+
+  function renderMajorDetail(m) {
+    var body = $('majorBody');
+    if (!body) return;
+    var sub = [m.code, m.years, m.degree].filter(Boolean).join(' · ');
+    body.innerHTML =
+      '<div class="detail-card">' +
+        '<div class="major-hero">' +
+          '<h1 class="mh-name">' + esc(m.name || '') + '</h1>' +
+          '<p class="mh-sub">' + esc(sub) + '</p>' +
+        '</div>' +
+        '<div class="stat-grid">' +
+          '<div class="stat-cell"><span class="stat-k">毕业薪资</span><span class="stat-v">' + esc(m.salary || '暂无') + '</span></div>' +
+          '<div class="stat-cell"><span class="stat-k">男女比例</span><span class="stat-v">' + esc(m.gender_ratio || '暂无') + '</span></div>' +
+        '</div>' +
+        '<h2 class="sec-title">适合报考</h2><p class="sec-body">' + esc(m.suitable || '暂无') + '</p>' +
+        '<h2 class="sec-title">不太适合</h2><p class="sec-body">' + esc(m.unsuitable || '暂无') + '</p>' +
+        tagBlock('核心课程', m.core_courses) +
+        tagBlock('关键词', m.impression) +
+        (m.url ? '<a class="major-src" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer">查看学信网专业页<span aria-hidden="true">↗</span></a>' : '') +
+      '</div>';
+  }
+
+  function openMajor(code, push) {
+    if (majorsState !== 'done') {
+      pendingMajor = String(code);
+      loadMajors();
+      var body = $('majorBody');
+      if (body) body.innerHTML = '<div class="match-empty">正在加载…</div>';
+      current = 'major';
+      showView('major');
+      updateTabs('');
+      return;
+    }
+    var m = null;
+    for (var i = 0; i < majors.length; i++) {
+      if (String(majors[i].code) === String(code)) { m = majors[i]; break; }
+    }
+    if (!m) { toast('没找到这个专业'); goTrip('explore', '', push === true); return; }
+    renderMajorDetail(m);
+    current = 'major';
+    showView('major');
+    updateTabs('');
+    if (push) setHash('major', m.code);
+    scrollTop();
+  }
+
+  function bindExplore() {
+    var seg = document.querySelector('.seg');
+    if (seg) {
+      seg.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.seg-btn') : null;
+        if (!btn) return;
+        setExploreMode(btn.getAttribute('data-mode'));
+      });
+    }
+    var list = $('majorList');
+    if (list) {
+      list.addEventListener('click', function (e) {
+        var card = e.target.closest ? e.target.closest('.major-card') : null;
+        if (!card) return;
+        goTrip('major', card.getAttribute('data-code'), true);
+      });
+    }
+    var back = $('majorBack');
+    if (back) back.addEventListener('click', function () { goTrip('explore', '', true); });
+  }
+
 
   /* ============ 示例帖子（只用于显示，不写入存储） ============ */
   function fullDate(y, m, d, hh, mm) { return new Date(y, m - 1, d, hh || 0, mm || 0).getTime(); }
@@ -3589,6 +3822,7 @@
       try { bindSheets(); } catch (e) {}
       try { bindChat(); } catch (e) {}
       try { buildMbtiChips(); renderMbti(); } catch (e) {}
+      try { bindExplore(); setExploreMode('library'); } catch (e) {}
       try { buildFilters(); } catch (e) {}
       try { bindSearch(); } catch (e) {}
       try { bindMasonry(); } catch (e) {}

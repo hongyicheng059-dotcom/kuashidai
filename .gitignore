@@ -12,9 +12,10 @@ dist/
 # 工具临时产物
 .trae-html-share-packages/
 
-# 悬浮导航构建产物（构建时自动生成）
+# 悬浮导航与专业数据的构建产物（构建时自动生成）
 public/nav.js
 public/nav.css
+public/data/majors_full.json
 
 # 系统与日志
 .DS_Store

@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "predev": "npm run build:nav",
-    "build": "npm run build:nav && npm run build:landing",
+    "predev": "npm run sync:data && npm run build:nav",
+    "sync:data": "node scripts/sync-data.mjs",
+    "build": "npm run sync:data && npm run build:nav && npm run build:landing",
     "build:landing": "vite build",
     "build:nav": "vite build --config vite.nav.config.js",
     "preview": "vite preview"
