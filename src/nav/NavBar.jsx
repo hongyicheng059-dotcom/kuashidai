@@ -1,6 +1,7 @@
-import { motion } from 'framer-motion'
+import { useAnimation, motion } from 'framer-motion'
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34, mass: 0.9 }
+const JELLY = { duration: 0.3, ease: 'easeInOut', times: [0, 0.35, 0.7, 1] }
 
 const TABS = [
   {
@@ -47,59 +48,90 @@ const TABS = [
   },
 ]
 
-export default function NavBar({ active, onSelect }) {
+function TabItem({ tab, active, onPress, onJelly }) {
+  const bounce = useAnimation()
+
+  function handleClick() {
+    if (active) {
+      // 点已选中的 Tab：图标与文字原地果冻回弹，容器同时轻微放大
+      bounce.start({ scale: [1, 0.85, 1.15, 1], transition: JELLY })
+      onJelly()
+      return
+    }
+    onPress(tab.slug)
+  }
+
   return (
-    <nav
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-label={tab.label}
+      onClick={handleClick}
+      className="relative flex min-h-[54px] flex-1 flex-col items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40"
+    >
+      {active && (
+        <motion.span
+          layoutId="activeTab"
+          className="absolute inset-0 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+          transition={SPRING}
+        />
+      )}
+
+      <motion.div
+        className="relative z-10 flex flex-col items-center justify-center gap-0.5"
+        animate={bounce}
+      >
+        <motion.svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`h-[22px] w-[22px] ${active ? 'text-[#007AFF]' : 'text-[#1D1D1F]'}`}
+          animate={{ scale: active ? 1.06 : 1 }}
+          transition={SPRING}
+          whileTap={{ scale: 0.9 }}
+        >
+          {tab.icon}
+        </motion.svg>
+
+        <span
+          className={`text-[10px] tracking-[0.04em] ${
+            active ? 'font-semibold text-[#007AFF]' : 'font-medium text-[#1D1D1F]'
+          }`}
+        >
+          {tab.label}
+        </span>
+      </motion.div>
+    </button>
+  )
+}
+
+export default function NavBar({ active, onSelect }) {
+  const shell = useAnimation()
+
+  function jelly() {
+    shell.start({ scale: [1, 1.02, 1], transition: { duration: 0.3, ease: 'easeInOut' } })
+  }
+
+  return (
+    <motion.nav
       role="tablist"
       aria-label="板块导航"
-      className="pointer-events-auto flex w-[min(92vw,420px)] items-center gap-0.5 rounded-full border border-white/20 bg-white/70 p-1.5 shadow-[0_10px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)]"
+      animate={shell}
+      className="pointer-events-auto flex w-[min(92vw,420px)] items-center gap-0.5 rounded-full border border-white/30 bg-white/70 p-1.5 shadow-[0_10px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)]"
     >
-      {TABS.map((tab) => {
-        const on = tab.slug === active
-        return (
-          <button
-            key={tab.slug}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            aria-label={tab.label}
-            onClick={() => onSelect(tab.slug)}
-            className="relative flex min-h-[54px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]/40"
-          >
-            {/* 高亮块：layoutId 让它在 Tab 之间穿梭，弹簧过渡 */}
-            {on && (
-              <motion.span
-                layoutId="activeTab"
-                className="absolute inset-0 rounded-full bg-black/[0.055]"
-                transition={SPRING}
-              />
-            )}
-
-            <motion.svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`relative z-10 h-[22px] w-[22px] ${on ? 'text-[#0A84FF]' : 'text-gray-500'}`}
-              animate={{ scale: on ? 1.06 : 1 }}
-              transition={SPRING}
-              whileTap={{ scale: 0.9 }}
-            >
-              {tab.icon}
-            </motion.svg>
-
-            <span
-              className={`relative z-10 text-[10px] tracking-[0.04em] ${
-                on ? 'font-semibold text-[#0A6CFF]' : 'font-medium text-gray-500'
-              }`}
-            >
-              {tab.label}
-            </span>
-          </button>
-        )
-      })}
-    </nav>
+      {TABS.map((tab) => (
+        <TabItem
+          key={tab.slug}
+          tab={tab}
+          active={tab.slug === active}
+          onPress={onSelect}
+          onJelly={jelly}
+        />
+      ))}
+    </motion.nav>
   )
 }
