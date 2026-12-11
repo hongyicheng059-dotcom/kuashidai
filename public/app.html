@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>跨时代</title>
 <link rel="stylesheet" href="nav.css">
 <script>document.documentElement.classList.add('has-float-nav');</script>
@@ -373,9 +373,9 @@
   .tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
   @media (min-width:640px){.tabbar{border-radius:0 0 32px 32px;}}
 
-  /* 悬浮胶囊导航接管底部，原 Tab 栏隐藏并让出安全距离 */
+  /* 固定底栏接管底部，原 Tab 栏隐藏并为内容让出高度（含安全区） */
   html.has-float-nav .tabbar{display:none;}
-  html.has-float-nav .views{padding-bottom:104px;}
+  html.has-float-nav .views{padding-bottom:calc(88px + var(--safe-b));}
 
   .toast{
     position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translate(-50%,10px);

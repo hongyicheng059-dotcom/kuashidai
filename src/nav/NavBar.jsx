@@ -53,7 +53,7 @@ function TabItem({ tab, active, onPress, onJelly }) {
 
   function handleClick() {
     if (active) {
-      // 点已选中的 Tab：图标与文字原地果冻回弹，容器同时轻微放大
+      // 点已选中的 Tab：图标与文字原地果冻回弹，底栏同时轻微起伏
       bounce.start({ scale: [1, 0.85, 1.15, 1], transition: JELLY })
       onJelly()
       return
@@ -68,18 +68,18 @@ function TabItem({ tab, active, onPress, onJelly }) {
       aria-selected={active}
       aria-label={tab.label}
       onClick={handleClick}
-      className="relative flex min-h-[54px] flex-1 flex-col items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#007AFF]/40"
+      className="relative flex h-[52px] flex-1 flex-col items-center justify-center rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-black/10"
     >
       {active && (
         <motion.span
           layoutId="activeTab"
-          className="absolute inset-0 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+          className="absolute inset-0 rounded-[14px] bg-[#F2F2F7]"
           transition={SPRING}
         />
       )}
 
       <motion.div
-        className="relative z-10 flex flex-col items-center justify-center gap-0.5"
+        className="relative z-10 flex flex-col items-center justify-center gap-[3px]"
         animate={bounce}
       >
         <motion.svg
@@ -89,7 +89,7 @@ function TabItem({ tab, active, onPress, onJelly }) {
           strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`h-[22px] w-[22px] ${active ? 'text-[#007AFF]' : 'text-[#1D1D1F]'}`}
+          className={`h-[22px] w-[22px] ${active ? 'text-black' : 'text-[#8E8E93]'}`}
           animate={{ scale: active ? 1.06 : 1 }}
           transition={SPRING}
           whileTap={{ scale: 0.9 }}
@@ -99,7 +99,7 @@ function TabItem({ tab, active, onPress, onJelly }) {
 
         <span
           className={`text-[10px] tracking-[0.04em] ${
-            active ? 'font-semibold text-[#007AFF]' : 'font-medium text-[#1D1D1F]'
+            active ? 'font-semibold text-black' : 'font-medium text-[#8E8E93]'
           }`}
         >
           {tab.label}
@@ -113,7 +113,8 @@ export default function NavBar({ active, onSelect }) {
   const shell = useAnimation()
 
   function jelly() {
-    shell.start({ scale: [1, 1.02, 1], transition: { duration: 0.3, ease: 'easeInOut' } })
+    // 全宽底栏做整体缩放会有边缘溢出，这里把幅度压到 1.5%
+    shell.start({ scale: [1, 1.015, 1], transition: { duration: 0.3, ease: 'easeInOut' } })
   }
 
   return (
@@ -121,7 +122,11 @@ export default function NavBar({ active, onSelect }) {
       role="tablist"
       aria-label="板块导航"
       animate={shell}
-      className="pointer-events-auto flex w-[min(92vw,420px)] items-center gap-0.5 rounded-full border border-white/30 bg-white/70 p-1.5 shadow-[0_10px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)]"
+      style={{
+        transformOrigin: '50% 100%',
+        paddingBottom: 'calc(6px + env(safe-area-inset-bottom, 0px))',
+      }}
+      className="pointer-events-auto flex w-full max-w-[520px] items-stretch gap-1 border-t border-[#E5E5EA]/70 bg-white px-2 pt-1.5 sm:rounded-b-[32px]"
     >
       {TABS.map((tab) => (
         <TabItem
