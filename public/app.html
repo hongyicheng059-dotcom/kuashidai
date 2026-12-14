@@ -404,34 +404,88 @@
     background:var(--surface);border-radius:var(--r-lg);padding:22px 20px;display:flex;align-items:center;
     gap:16px;box-shadow:var(--shadow-card);margin-bottom:0;width:100%;
     appearance:none;border:0;font-family:inherit;text-align:left;color:var(--ink);cursor:pointer;
-    transition:transform 300ms cubic-bezier(.2,.8,.3,1);
+    transition:transform 150ms cubic-bezier(.2,.8,.3,1), background-color 150ms ease;
   }
-  .me-card:active{transform:scale(.98);}
+  .me-card:hover{background:#FCFCFD;}
+  .me-card:active{transform:scale(.98);background:#F2F2F4;}
   .me-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
-  .me-card .me-edit{flex:none;}
+  .me-chevron{flex:none;width:18px;height:18px;color:#C7C7CC;display:block;}
   .me-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;}
   .me-avatar{
     flex:none;width:60px;height:60px;border-radius:50%;background:#F2F2F4;color:var(--muted-2);
     display:flex;align-items:center;justify-content:center;overflow:hidden;
   }
   .me-avatar svg{width:32px;height:32px;display:block;}
+  .me-avatar span{font-size:22px;font-weight:700;color:#8a949a;}
   .me-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
   .me-name-row{display:flex;align-items:center;gap:6px;min-width:0;}
   .me-name{
     font-size:17.5px;font-weight:700;color:var(--ink);letter-spacing:-0.01em;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
-  .me-edit{
-    flex:none;color:var(--muted-2);
-    width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-  }
-  .me-edit svg{width:15px;height:15px;display:block;}
   .me-sub{font-size:13px;color:var(--muted);letter-spacing:.01em;}
-  .me-name-input{
-    appearance:none;border:0;outline:0;background:#F2F2F4;border-radius:10px;padding:6px 10px;
-    font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);width:100%;max-width:220px;
+
+  /* 编辑个人资料 */
+  #view-profile{padding-top:2px;}
+  .profile-top{
+    position:relative;display:flex;align-items:center;justify-content:center;
+    min-height:44px;padding:2px 0 18px;
   }
-  .me-name-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .profile-top .back-btn{position:absolute;left:0;top:2px;}
+  .profile-top-title{
+    margin:0;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-0.01em;
+  }
+  .profile-card{
+    background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-card);
+  }
+  .pf-row{
+    appearance:none;border:0;background:transparent;width:100%;font-family:inherit;
+    display:flex;align-items:center;gap:14px;padding:0 18px;min-height:58px;cursor:pointer;
+    color:var(--ink);text-align:left;position:relative;
+    transition:background-color 150ms ease, transform 150ms cubic-bezier(.2,.8,.3,1);
+  }
+  .pf-row + .pf-row::before{
+    content:'';position:absolute;left:18px;right:18px;top:0;height:1px;background:#F0F0F2;
+  }
+  .pf-row:hover{background:#FCFCFD;}
+  .pf-row:active{background:#F2F2F4;transform:scale(.995);}
+  .pf-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .pf-label{flex:1;font-size:15px;font-weight:500;letter-spacing:.01em;}
+  .pf-value{
+    flex:none;max-width:58%;font-size:14.5px;color:var(--muted);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .pf-value.is-empty{color:#C7C7CC;}
+  .pf-arrow{flex:none;width:16px;height:16px;color:#C7C7CC;display:block;}
+  .pf-avatar{
+    flex:none;width:38px;height:38px;border-radius:50%;background:#F2F2F4;color:var(--muted-2);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .pf-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pf-avatar span{font-size:15px;font-weight:700;color:#8a949a;}
+  .pf-avatar svg{width:21px;height:21px;display:block;}
+  .pf-input{
+    width:100%;appearance:none;border:0;outline:0;background:#F2F2F4;border-radius:12px;
+    padding:12px 14px;font-family:inherit;font-size:16px;color:var(--ink);
+    transition:box-shadow 150ms ease;
+  }
+  .pf-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .pf-options{display:flex;flex-direction:column;gap:8px;}
+  .pf-option{
+    appearance:none;border:0;background:#F7F7F9;border-radius:12px;font-family:inherit;
+    font-size:15px;color:var(--ink);padding:12px 16px;text-align:left;cursor:pointer;min-height:46px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    transition:background-color 150ms ease, transform 150ms ease;
+  }
+  .pf-option:hover{background:#F2F2F4;}
+  .pf-option:active{transform:scale(.985);}
+  .pf-option[aria-pressed="true"]{background:rgba(29,29,31,0.06);font-weight:600;}
+  .pf-option svg{width:16px;height:16px;color:var(--ink);display:block;}
+  .pf-option .pf-check{visibility:hidden;}
+  .pf-option[aria-pressed="true"] .pf-check{visibility:visible;}
+  .pf-note{
+    margin:14px 6px 0;font-size:12px;line-height:1.7;color:#A9AEB2;letter-spacing:.01em;
+  }
 
   .me-list{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
   .me-item{
@@ -959,12 +1013,10 @@
         <div class="me-info">
           <div class="me-name-row" id="meNameRow">
             <span class="me-name" id="meName">登录 / 注册</span>
-            <span class="me-edit" id="meEdit" aria-hidden="true" style="display:none">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 5.5l3 3"/></svg>
-            </span>
           </div>
           <span class="me-sub" id="meSub">点这里登录或注册</span>
         </div>
+        <svg class="me-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
 
       <div class="me-list" role="group" aria-label="设置">
@@ -1014,6 +1066,50 @@
       </div>
 
       <p class="me-slogan">跨时代 · 经验无界，认知同频</p>
+    </section>
+
+    <!-- 编辑个人资料 -->
+    <section class="view" id="view-profile" role="region" aria-labelledby="profileTitle">
+      <div class="profile-top">
+        <button class="back-btn" id="profileBack" type="button" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h1 class="profile-top-title" id="profileTitle">编辑个人资料</h1>
+      </div>
+
+      <div class="profile-card">
+        <button class="pf-row" id="pfRowAvatar" type="button">
+          <span class="pf-label">头像</span>
+          <span class="pf-avatar" id="pfAvatar" aria-hidden="true"></span>
+        </button>
+        <button class="pf-row" id="pfRowNick" type="button">
+          <span class="pf-label">昵称</span>
+          <span class="pf-value" id="pfNick"></span>
+          <svg class="pf-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="pf-row" id="pfRowGender" type="button">
+          <span class="pf-label">性别</span>
+          <span class="pf-value" id="pfGender"></span>
+          <svg class="pf-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="pf-row" id="pfRowBirthday" type="button">
+          <span class="pf-label">出生年月</span>
+          <span class="pf-value" id="pfBirthday"></span>
+          <svg class="pf-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="pf-row" id="pfRowSignature" type="button">
+          <span class="pf-label">个性签名</span>
+          <span class="pf-value" id="pfSignature"></span>
+          <svg class="pf-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="pf-row" id="pfRowSchool" type="button">
+          <span class="pf-label">学校</span>
+          <span class="pf-value" id="pfSchool"></span>
+          <svg class="pf-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="pf-note">资料只保存在这台设备上，换个设备不会同步。</p>
+      <input id="pfFile" type="file" accept="image/*" style="display:none" aria-label="选择头像图片">
     </section>
 
     <!-- 管理台 -->
@@ -1206,6 +1302,23 @@
   </div>
 </div>
 
+<div class="sheet" id="sheetProfile" role="dialog" aria-modal="true" aria-labelledby="sheetProfileTitle">
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="sheetProfileTitle">修改昵称</h2>
+    <button class="sheet-close" id="sheetProfileClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <input class="pf-input" id="pfInput" type="text" autocomplete="off" placeholder="">
+    <div class="pf-options" id="pfOptions" style="display:none"></div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn-ghost" id="sheetProfileCancel" type="button" style="flex:1">取消</button>
+    <button class="btn-primary" id="sheetProfileOk" type="button" style="flex:1">保存</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1214,12 +1327,13 @@
 
   /* ============ 常量 ============ */
   var TABS = ['guide', 'explore', 'community', 'me'];
-  var ALL_VIEWS = ['guide', 'explore', 'community', 'me', 'detail', 'mine', 'auth', 'admin', 'major'];
+  var ALL_VIEWS = ['guide', 'explore', 'community', 'me', 'detail', 'mine', 'auth', 'admin', 'major', 'profile'];
 
   var CHAT_COLL = 'bp_chat_v1';
   var LIKE_COLL = 'bp_likes_v1';
   var FAV_COLL = 'bp_favs_v1';
   var PROFILE_COLL = 'bp_profile_v1';
+  var PROFILE_LS_KEY = 'ks_profile_v1';
 
   var SHARED_POSTS = 'bpx_posts_v1';
   var SHARED_COMMENTS = 'bpx_comments_v1';
@@ -1243,8 +1357,16 @@
   var sheetOpen = '';
   var toastTimer = null;
 
-  var profile = { nick: '', avatar_path: '' };
-  var meEditing = false;
+  var profile = {
+    nick: '',
+    avatar_path: '',
+    avatar_data: '',
+    gender: '',
+    birthday: '',
+    signature: '',
+    school: ''
+  };
+  var profileEditField = '';
 
   var chat = { messages: [], busy: false, typeTimer: null };
 
@@ -1299,7 +1421,7 @@
   }
 
   /* ============ 路由 ============ */
-  var VALID_ROUTES = TABS.concat(['detail', 'mine', 'auth', 'admin', 'major']);
+  var VALID_ROUTES = TABS.concat(['detail', 'mine', 'auth', 'admin', 'major', 'profile']);
 
   function parseHash() {
     var raw = (location.hash || '').replace(/^#\/?/, '').trim();
@@ -1364,6 +1486,7 @@
     if (route === 'mine') { openMine(param === 'favs' ? 'favs' : 'likes', push === true); return; }
     if (route === 'auth') { goAuth(push === true); return; }
     if (route === 'admin') { openAdmin(push === true); return; }
+    if (route === 'profile') { openProfile(push === true); return; }
     if (TABS.indexOf(route) < 0) route = 'guide';
     current = route;
     showView(route);
@@ -1412,8 +1535,24 @@
     loadAdmin();
   }
 
+  function openProfile(push) {
+    // 资料跟着账号走，没登录先去登录，回来还是落在「我」
+    if (!me) {
+      returnTo = 'me';
+      goAuth(push === true);
+      return;
+    }
+    closeSheet();
+    current = 'profile';
+    showView('profile');
+    updateTabs('');
+    if (push) setHash('profile', '');
+    renderProfilePage();
+    scrollTop();
+  }
+
   /* ============ 弹窗（修复：可关闭、不被遮挡） ============ */
-  var SHEET_IDS = ['sheetMsg', 'sheetAbout', 'sheetReset', 'sheetLogin', 'sheetPost'];
+  var SHEET_IDS = ['sheetMsg', 'sheetAbout', 'sheetReset', 'sheetLogin', 'sheetPost', 'sheetProfile'];
 
   function openSheet(id) {
     closeSheet();
@@ -1843,14 +1982,34 @@
   function loadFavs() { return loadKeySet(FAV_COLL); }
 
   function loadProfile() {
+    profile.nick = '';
+    profile.avatar_path = '';
+    profile.avatar_data = '';
+    profile.gender = '';
+    profile.birthday = '';
+    profile.signature = '';
+    profile.school = '';
+
     var p = null;
     try { p = aps.db.get(PROFILE_COLL, 'me'); } catch (e) { p = null; }
     if (p && typeof p === 'object') {
       profile.nick = typeof p.nick === 'string' ? p.nick : '';
       profile.avatar_path = typeof p.avatar_path === 'string' ? p.avatar_path : '';
-    } else {
-      profile.nick = '';
-      profile.avatar_path = '';
+    }
+
+    // 扩展资料以本地存储为准，刷新、重开浏览器都不会丢
+    var local = null;
+    try {
+      var raw = window.localStorage.getItem(PROFILE_LS_KEY);
+      local = raw ? JSON.parse(raw) : null;
+    } catch (e) { local = null; }
+    if (local && typeof local === 'object') {
+      if (typeof local.nick === 'string' && local.nick) profile.nick = local.nick;
+      if (typeof local.avatar_data === 'string') profile.avatar_data = local.avatar_data;
+      if (typeof local.gender === 'string') profile.gender = local.gender;
+      if (typeof local.birthday === 'string') profile.birthday = local.birthday;
+      if (typeof local.signature === 'string') profile.signature = local.signature;
+      if (typeof local.school === 'string') profile.school = local.school;
     }
   }
 
@@ -1861,6 +2020,16 @@
         avatar_path: profile.avatar_path || '',
         at: Date.now()
       });
+    } catch (e) {}
+    try {
+      window.localStorage.setItem(PROFILE_LS_KEY, JSON.stringify({
+        nick: profile.nick || '',
+        avatar_data: profile.avatar_data || '',
+        gender: profile.gender || '',
+        birthday: profile.birthday || '',
+        signature: profile.signature || '',
+        school: profile.school || ''
+      }));
     } catch (e) {}
   }
 
@@ -3059,28 +3228,29 @@
   }
 
   /* ============ 我 ============ */
+  function avatarHTML(nick) {
+    if (profile.avatar_data) {
+      return '<img src="' + esc(profile.avatar_data) + '" alt="头像">';
+    }
+    if (profile.avatar_path) {
+      return '<img src="' + esc(aps.fileURL(profile.avatar_path)) + '" alt="头像">';
+    }
+    return '<span>' + esc(initialOf(nick)) + '</span>';
+  }
+
   function renderMe() {
     var nameEl = $('meName');
     var sub = $('meSub');
-    var edit = $('meEdit');
     var av = $('meAvatar');
 
     if (me) {
       var nick = profile.nick || me.username;
-      if (nameEl && !meEditing) nameEl.textContent = nick;
+      if (nameEl) nameEl.textContent = nick;
       if (sub) sub.textContent = me.role === 'admin' ? '管理员 · 已登录' : '已登录 · ' + me.username;
-      if (edit) edit.style.display = '';
-      if (av) {
-        if (profile.avatar_path) {
-          av.innerHTML = '<img src="' + esc(aps.fileURL(profile.avatar_path)) + '" alt="头像">';
-        } else {
-          av.innerHTML = '<span style="font-size:22px;font-weight:700;color:#8a949a">' + esc(initialOf(nick)) + '</span>';
-        }
-      }
+      if (av) av.innerHTML = avatarHTML(nick);
     } else {
-      if (nameEl && !meEditing) nameEl.textContent = '登录 / 注册';
+      if (nameEl) nameEl.textContent = '登录 / 注册';
       if (sub) sub.textContent = '点这里登录或注册';
-      if (edit) edit.style.display = 'none';
       if (av) av.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>';
     }
 
@@ -3185,45 +3355,182 @@
     box.innerHTML = html;
   }
 
-  function startEditNick() {
-    if (meEditing || !me) return;
-    var old = $('meName');
-    if (!old || !old.parentNode) return;
-    meEditing = true;
-    var input = document.createElement('input');
-    input.className = 'me-name-input';
-    input.type = 'text';
-    input.maxLength = 14;
-    input.value = profile.nick || me.username;
-    input.setAttribute('aria-label', '昵称');
-    old.parentNode.replaceChild(input, old);
-    try { input.focus(); input.select(); } catch (e) {}
+  var PROFILE_FIELDS = {
+    nick: { title: '修改昵称', type: 'text', max: 14, placeholder: '给自己起个名字' },
+    gender: { title: '性别', type: 'options', options: ['男', '女', '保密'] },
+    birthday: { title: '出生年月', type: 'month' },
+    signature: { title: '个性签名', type: 'text', max: 24, placeholder: '一句话介绍自己' },
+    school: { title: '学校', type: 'text', max: 20, placeholder: '比如 XX 中学 / XX 大学' }
+  };
 
-    var done = false;
-    function commit(save) {
-      if (done) return;
-      done = true;
-      meEditing = false;
-      var v = (input.value || '').trim().slice(0, 14);
-      if (save && v) {
-        profile.nick = v;
-        saveProfile();
-      }
-      var span = document.createElement('span');
-      span.className = 'me-name';
-      span.id = 'meName';
-      span.textContent = profile.nick || me.username;
-      if (input.parentNode) input.parentNode.replaceChild(span, input);
-      if (save && v) toast('昵称已更新');
+  function birthdayText(v) {
+    var m = /^(\d{4})-(\d{2})$/.exec(v || '');
+    if (!m) return v || '';
+    return m[1] + '年' + parseInt(m[2], 10) + '月';
+  }
+
+  function setPFRowValue(id, text) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || '未填写';
+    el.classList.toggle('is-empty', !text);
+  }
+
+  function renderProfilePage() {
+    var nick = profile.nick || (me ? me.username : '');
+    var av = $('pfAvatar');
+    if (av) av.innerHTML = avatarHTML(nick);
+    setPFRowValue('pfNick', nick);
+    setPFRowValue('pfGender', profile.gender);
+    setPFRowValue('pfBirthday', birthdayText(profile.birthday));
+    setPFRowValue('pfSignature', profile.signature);
+    setPFRowValue('pfSchool', profile.school);
+  }
+
+  function compressAvatar(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          // 头像取正方形居中裁剪，缩到 320px 存成 dataURL，体积小到能塞进 localStorage
+          var side = Math.min(img.width, img.height);
+          var out = Math.min(320, side);
+          var c = document.createElement('canvas');
+          c.width = out;
+          c.height = out;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, out, out);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', 0.82));
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('图片读取失败'));
+      };
+      img.src = url;
+    });
+  }
+
+  function onPickProfileAvatar(e) {
+    var input = e && e.target;
+    var file = input && input.files && input.files[0];
+    if (!file) return;
+    try { input.value = ''; } catch (err) {}
+    if (!/^image\//.test(file.type || '')) { toast('只能选图片文件'); return; }
+    if (file.size > MAX_UPLOAD) { toast('图片太大了，换一张小一点的'); return; }
+    compressAvatar(file).then(function (dataUrl) {
+      profile.avatar_data = dataUrl;
+      profile.avatar_path = '';
+      saveProfile();
       renderMe();
+      renderProfilePage();
+      toast('头像已更新');
+    }).catch(function () { toast('这张图片读不了，换一张试试'); });
+  }
+
+  function openProfileEditor(field) {
+    if (!me) { returnTo = 'me'; goAuth(true); return; }
+    var cfg = PROFILE_FIELDS[field];
+    if (!cfg) return;
+
+    profileEditField = field;
+    var isOptions = cfg.type === 'options';
+    var title = $('sheetProfileTitle');
+    var input = $('pfInput');
+    var box = $('pfOptions');
+    var okBtn = $('sheetProfileOk');
+
+    if (title) title.textContent = cfg.title;
+    if (input) {
+      input.style.display = isOptions ? 'none' : '';
+      input.type = cfg.type === 'month' ? 'month' : 'text';
+      input.maxLength = cfg.max || 60;
+      input.placeholder = cfg.placeholder || '';
+      input.value = isOptions ? '' : (profile[field] || (field === 'nick' ? (me ? me.username : '') : ''));
+    }
+    if (box) {
+      box.style.display = isOptions ? '' : 'none';
+      box.innerHTML = '';
+      if (isOptions) {
+        var check = '<svg class="pf-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+        cfg.options.forEach(function (opt) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pf-option';
+          b.setAttribute('aria-pressed', profile.gender === opt ? 'true' : 'false');
+          b.innerHTML = '<span>' + esc(opt) + '</span>' + check;
+          b.addEventListener('click', function () {
+            profile.gender = opt;
+            saveProfile();
+            renderProfilePage();
+            closeSheet();
+            toast('已保存');
+          });
+          box.appendChild(b);
+        });
+      }
+    }
+    if (okBtn) okBtn.style.display = isOptions ? 'none' : '';
+
+    openSheet('sheetProfile');
+    if (!isOptions && input) {
+      // 等弹出动画结束再聚焦，避免安卓端键盘把弹窗顶飞
+      setTimeout(function () {
+        try {
+          input.focus({ preventScroll: true });
+          if (input.type === 'text') input.select();
+        } catch (e) {}
+      }, 80);
+    }
+  }
+
+  function commitProfileEdit() {
+    var cfg = PROFILE_FIELDS[profileEditField];
+    if (!cfg || cfg.type === 'options') return;
+    var input = $('pfInput');
+    var v = ((input && input.value) || '').trim();
+    if (profileEditField === 'nick' && !v) { toast('昵称不能为空'); return; }
+    if (cfg.max) v = v.slice(0, cfg.max);
+    profile[profileEditField] = v;
+    saveProfile();
+    renderProfilePage();
+    renderMe();
+    closeSheet();
+    toast('已保存');
+  }
+
+  function bindProfile() {
+    var back = $('profileBack');
+    if (back) back.addEventListener('click', function () { goTrip('me', '', true); });
+
+    [['pfRowNick', 'nick'], ['pfRowGender', 'gender'], ['pfRowBirthday', 'birthday'],
+      ['pfRowSignature', 'signature'], ['pfRowSchool', 'school']].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (el) el.addEventListener('click', function () { openProfileEditor(pair[1]); });
+    });
+
+    var avRow = $('pfRowAvatar');
+    var file = $('pfFile');
+    if (avRow && file) {
+      avRow.addEventListener('click', function () { file.click(); });
+      file.addEventListener('change', onPickProfileAvatar);
     }
 
-    input.addEventListener('keydown', function (e) {
+    var okBtn = $('sheetProfileOk');
+    if (okBtn) okBtn.addEventListener('click', commitProfileEdit);
+
+    var input = $('pfInput');
+    if (input) input.addEventListener('keydown', function (e) {
       if (e.isComposing || e.keyCode === 229) return;
-      if (e.key === 'Enter') { e.preventDefault(); commit(true); }
-      else if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+      if (e.key === 'Enter') { e.preventDefault(); commitProfileEdit(); }
     });
-    input.addEventListener('blur', function () { commit(true); });
   }
 
   function resetLocal() {
@@ -3232,9 +3539,16 @@
     clearChatStore();
     profile.nick = '';
     profile.avatar_path = '';
+    profile.avatar_data = '';
+    profile.gender = '';
+    profile.birthday = '';
+    profile.signature = '';
+    profile.school = '';
     try { aps.db.remove(PROFILE_COLL, 'me'); } catch (e) {}
     try { aps.db.remove(PROFILE_COLL, NOTICE_SEEN_KEY); } catch (e) {}
+    try { window.localStorage.removeItem(PROFILE_LS_KEY); } catch (e) {}
     closeSheet();
+    if (current === 'profile') goTrip('me', '', true);
     renderMe();
     renderAll();
     toast('已清空本机缓存');
@@ -3475,7 +3789,7 @@
     var card = $('meCard');
     if (card) card.addEventListener('click', function () {
       if (!me) { returnTo = 'me'; goAuth(true); return; }
-      startEditNick();
+      openProfile(true);
     });
 
     var msg = $('meMsg');
@@ -3512,7 +3826,7 @@
     var closers = [
       'sheetMsgClose', 'sheetMsgOk', 'sheetAboutClose', 'sheetAboutOk',
       'sheetResetClose', 'sheetResetCancel', 'sheetLoginClose', 'sheetLoginCancel',
-      'sheetPostClose', 'sheetPostCancel'
+      'sheetPostClose', 'sheetPostCancel', 'sheetProfileClose', 'sheetProfileCancel'
     ];
     closers.forEach(function (id) {
       var el = $(id);
@@ -3797,6 +4111,9 @@
     if (current === 'mine') {
       try { renderMine(); } catch (e) {}
     }
+    if (current === 'profile') {
+      try { renderProfilePage(); } catch (e) {}
+    }
   }
 
   function bindTabs() {
@@ -3830,6 +4147,7 @@
       reloadMine();
 
       try { bindMe(); } catch (e) {}
+      try { bindProfile(); } catch (e) {}
       try { bindAuth(); } catch (e) {}
       try { bindSheets(); } catch (e) {}
       try { bindChat(); } catch (e) {}
@@ -3853,6 +4171,7 @@
           renderAll();
           if (current === 'admin' && (!me || me.role !== 'admin')) goTrip('me', '', false);
           if (current === 'mine' && !me) goTrip('me', '', false);
+          if (current === 'profile' && !me) goTrip('me', '', false);
         });
       } catch (e) {}
 

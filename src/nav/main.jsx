@@ -5,7 +5,7 @@ import NavBar from './NavBar.jsx'
 import './nav.css'
 
 const SLUGS = ['guide', 'explore', 'community', 'me']
-const SUBVIEWS = ['detail', 'mine', 'auth', 'admin']
+const SUBVIEWS = ['detail', 'mine', 'auth', 'admin', 'profile']
 
 function readActive() {
   for (const slug of SLUGS) {
