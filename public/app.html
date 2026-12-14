@@ -426,7 +426,8 @@
   .me-sub{font-size:13px;color:var(--muted);letter-spacing:.01em;}
 
   /* 编辑个人资料 */
-  #view-profile{padding-top:2px;}
+  #view-profile{padding-top:2px;display:none;}
+  #view-profile.is-active{display:flex;flex-direction:column;min-height:calc(100dvh - 200px);}
   .profile-top{
     position:relative;display:flex;align-items:center;justify-content:center;
     min-height:44px;padding:2px 0 18px;
@@ -486,6 +487,17 @@
   .pf-note{
     margin:14px 6px 0;font-size:12px;line-height:1.7;color:#A9AEB2;letter-spacing:.01em;
   }
+  .pf-actions{
+    margin-top:auto;padding:36px 0 18px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .pf-action{
+    appearance:none;border:0;background:none;font-family:inherit;font-size:14px;font-weight:500;
+    color:#6E6E73;letter-spacing:.01em;padding:9px 16px;border-radius:999px;cursor:pointer;
+    transition:opacity 150ms ease, transform 150ms ease;
+  }
+  .pf-action:active{opacity:.55;transform:scale(.97);}
+  .pf-action:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .pf-action.danger{color:#FF3B30;}
 
   .me-list{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
   .me-item{
@@ -1109,6 +1121,10 @@
         </button>
       </div>
       <p class="pf-note">资料只保存在这台设备上，换个设备不会同步。</p>
+      <div class="pf-actions">
+        <button class="pf-action" id="pfSwitch" type="button">切换账号</button>
+        <button class="pf-action danger" id="pfLogout" type="button">退出登录</button>
+      </div>
       <input id="pfFile" type="file" accept="image/*" style="display:none" aria-label="选择头像图片">
     </section>
 
@@ -1319,6 +1335,22 @@
   </div>
 </div>
 
+<div class="sheet" id="sheetLogout" role="dialog" aria-modal="true" aria-labelledby="sheetLogoutTitle">
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="sheetLogoutTitle">确定要退出当前账号吗？</h2>
+    <button class="sheet-close" id="sheetLogoutClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <p class="sheet-text" id="sheetLogoutText">退出后需要重新登录才能发帖、点赞和收藏，本机保存的资料不会丢。</p>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn-ghost" id="sheetLogoutCancel" type="button" style="flex:1">再想想</button>
+    <button class="btn-danger" id="sheetLogoutOk" type="button" style="flex:1">退出登录</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1364,9 +1396,11 @@
     gender: '',
     birthday: '',
     signature: '',
-    school: ''
+    school: '',
+    owner: ''
   };
   var profileEditField = '';
+  var logoutIntent = 'logout';
 
   var chat = { messages: [], busy: false, typeTimer: null };
 
@@ -1552,7 +1586,7 @@
   }
 
   /* ============ 弹窗（修复：可关闭、不被遮挡） ============ */
-  var SHEET_IDS = ['sheetMsg', 'sheetAbout', 'sheetReset', 'sheetLogin', 'sheetPost', 'sheetProfile'];
+  var SHEET_IDS = ['sheetMsg', 'sheetAbout', 'sheetReset', 'sheetLogin', 'sheetPost', 'sheetProfile', 'sheetLogout'];
 
   function openSheet(id) {
     closeSheet();
@@ -1989,6 +2023,7 @@
     profile.birthday = '';
     profile.signature = '';
     profile.school = '';
+    profile.owner = '';
 
     var p = null;
     try { p = aps.db.get(PROFILE_COLL, 'me'); } catch (e) { p = null; }
@@ -2010,10 +2045,13 @@
       if (typeof local.birthday === 'string') profile.birthday = local.birthday;
       if (typeof local.signature === 'string') profile.signature = local.signature;
       if (typeof local.school === 'string') profile.school = local.school;
+      if (typeof local.owner === 'string') profile.owner = local.owner;
     }
   }
 
   function saveProfile() {
+    // 记下这份昵称属于哪个账号，换号注册时才能判断要不要发默认昵称
+    if (me && me.username) profile.owner = me.username;
     try {
       aps.db.set(PROFILE_COLL, 'me', {
         nick: profile.nick,
@@ -2028,7 +2066,8 @@
         gender: profile.gender || '',
         birthday: profile.birthday || '',
         signature: profile.signature || '',
-        school: profile.school || ''
+        school: profile.school || '',
+        owner: profile.owner || ''
       }));
     } catch (e) {}
   }
@@ -3531,6 +3570,52 @@
       if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter') { e.preventDefault(); commitProfileEdit(); }
     });
+
+    var sw = $('pfSwitch');
+    if (sw) sw.addEventListener('click', function () { requestLogout('switch'); });
+    var out = $('pfLogout');
+    if (out) out.addEventListener('click', function () { requestLogout('logout'); });
+  }
+
+  function requestLogout(intent) {
+    logoutIntent = intent === 'switch' ? 'switch' : 'logout';
+    var title = $('sheetLogoutTitle');
+    var text = $('sheetLogoutText');
+    var ok = $('sheetLogoutOk');
+    if (title) title.textContent = logoutIntent === 'switch' ? '确定要切换账号吗？' : '确定要退出当前账号吗？';
+    if (text) {
+      text.textContent = logoutIntent === 'switch'
+        ? '切换后需要重新登录其他账号，本机保存的资料不会丢。'
+        : '退出后需要重新登录才能发帖、点赞和收藏，本机保存的资料不会丢。';
+    }
+    if (ok) ok.textContent = logoutIntent === 'switch' ? '切换账号' : '退出登录';
+    openSheet('sheetLogout');
+  }
+
+  function doLogout() {
+    var intent = logoutIntent;
+    var ok = $('sheetLogoutOk');
+    if (ok) ok.disabled = true;
+    aps.auth.logout().then(function () {
+      if (ok) ok.disabled = false;
+      closeSheet();
+      try { me = aps.auth.user ? aps.auth.user() : null; } catch (e) { me = null; }
+      reloadMine();
+      chat.messages = loadChat();
+      renderChat();
+      renderAll();
+      if (intent === 'switch') {
+        toast('已退出，登录其他账号吧');
+        goAuth(true);
+      } else {
+        toast('已退出登录');
+        // 退出后回到启动页，避免停在只对登录用户有意义的页面
+        window.location.assign('./');
+      }
+    }).catch(function (e) {
+      if (ok) ok.disabled = false;
+      toast((e && e.message) || '退出失败，稍后再试');
+    });
   }
 
   function resetLocal() {
@@ -3544,6 +3629,7 @@
     profile.birthday = '';
     profile.signature = '';
     profile.school = '';
+    profile.owner = '';
     try { aps.db.remove(PROFILE_COLL, 'me'); } catch (e) {}
     try { aps.db.remove(PROFILE_COLL, NOTICE_SEEN_KEY); } catch (e) {}
     try { window.localStorage.removeItem(PROFILE_LS_KEY); } catch (e) {}
@@ -3699,8 +3785,7 @@
     setAuthMode(authMode);
   }
 
-  function finishAuthSuccess() {
-    var wasRegister = authMode === 'register';
+  function finishAuthSuccess(wasRegister) {
     var pass = $('authPass');
     if (pass) pass.value = '';
     toast(wasRegister ? '注册成功，欢迎' : '登录成功');
@@ -3713,20 +3798,53 @@
     goTrip(back, '', true);
   }
 
+  // 宽松校验：账号字母开头，3-16 位；密码 6-20 位且字母数字都要有
+  var USERNAME_RE = /^[A-Za-z][A-Za-z0-9_]{2,15}$/;
+
+  function validPassword(p) {
+    return p.length >= 6 && p.length <= 20 && /[A-Za-z]/.test(p) && /\d/.test(p);
+  }
+
+  function defaultNickname() {
+    var digits = '';
+    for (var i = 0; i < 9; i++) digits += Math.floor(Math.random() * 10);
+    return 'kuaishidai ' + digits;
+  }
+
   function submitAuth() {
     if (submitAuthBusy) return;
     var u = (($('authUser') || {}).value || '').trim();
     var p = (($('authPass') || {}).value || '');
-    if (!u || !p) { setAuthErr('用户名和密码都要填。'); return; }
+    if (!u) {
+      toast('请先填写账号');
+      try { $('authUser').focus(); } catch (e) {}
+      return;
+    }
+    if (!USERNAME_RE.test(u)) {
+      toast('账号需 3-16 位，以字母开头，只能包含字母、数字和下划线');
+      try { $('authUser').focus(); } catch (e) {}
+      return;
+    }
+    if (!p) {
+      toast('请先填写密码');
+      try { $('authPass').focus(); } catch (e) {}
+      return;
+    }
+    if (!validPassword(p)) {
+      toast('密码需 6-20 位，且同时包含字母和数字');
+      try { $('authPass').focus(); } catch (e) {}
+      return;
+    }
 
+    var isRegister = authMode === 'register';
     var btn = $('authSubmit');
     submitAuthBusy = true;
-    if (btn) { btn.disabled = true; btn.textContent = authMode === 'register' ? '注册中…' : '登录中…'; }
+    if (btn) { btn.disabled = true; btn.textContent = isRegister ? '注册中…' : '登录中…'; }
     setAuthErr('');
 
     var req;
     try {
-      req = authMode === 'register'
+      req = isRegister
         ? aps.auth.register({ username: u, password: p })
         : aps.auth.login({ username: u, password: p });
     } catch (e) {
@@ -3735,12 +3853,18 @@
 
     Promise.resolve(req).then(function () {
       submitAuthBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = authMode === 'register' ? '注册' : '登录'; }
+      if (btn) { btn.disabled = false; btn.textContent = isRegister ? '注册' : '登录'; }
       try { me = aps.auth.user ? aps.auth.user() : null; } catch (e) { me = null; }
-      finishAuthSuccess();
+      // 注册出来的是新账号，本地还没给它起过昵称，先发一个 kuaishidai + 9 位随机数
+      if (isRegister && me) {
+        profile.nick = defaultNickname();
+        profile.owner = me.username;
+        saveProfile();
+      }
+      finishAuthSuccess(isRegister);
     }).catch(function (e) {
       submitAuthBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = authMode === 'register' ? '注册' : '登录'; }
+      if (btn) { btn.disabled = false; btn.textContent = isRegister ? '注册' : '登录'; }
       setAuthErr((e && e.message) || '没成功，稍后再试一次。');
     });
   }
@@ -3826,7 +3950,8 @@
     var closers = [
       'sheetMsgClose', 'sheetMsgOk', 'sheetAboutClose', 'sheetAboutOk',
       'sheetResetClose', 'sheetResetCancel', 'sheetLoginClose', 'sheetLoginCancel',
-      'sheetPostClose', 'sheetPostCancel', 'sheetProfileClose', 'sheetProfileCancel'
+      'sheetPostClose', 'sheetPostCancel', 'sheetProfileClose', 'sheetProfileCancel',
+      'sheetLogoutClose', 'sheetLogoutCancel'
     ];
     closers.forEach(function (id) {
       var el = $(id);
@@ -3839,6 +3964,9 @@
 
     var resetOk = $('sheetResetOk');
     if (resetOk) resetOk.addEventListener('click', resetLocal);
+
+    var logoutOk = $('sheetLogoutOk');
+    if (logoutOk) logoutOk.addEventListener('click', doLogout);
 
     var goLogin = $('sheetLoginGo');
     if (goLogin) goLogin.addEventListener('click', function () {
