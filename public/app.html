@@ -106,6 +106,7 @@
   .bubble.them{background:#F2F2F4;color:var(--ink);align-self:flex-start;border-bottom-left-radius:8px;}
   .bubble.me{background:var(--primary);color:#FFFFFF;align-self:flex-end;border-bottom-right-radius:8px;}
   .bubble.typing{color:var(--muted);display:inline-flex;align-items:center;gap:4px;min-height:20px;}
+  .bubble.typing .typing-text{font-size:12.5px;margin-right:2px;}
   .bubble.typing .td{width:6px;height:6px;border-radius:50%;background:var(--muted-2);animation:tdp 1.1s infinite ease-in-out;}
   .bubble.typing .td:nth-child(2){animation-delay:.15s;}
   .bubble.typing .td:nth-child(3){animation-delay:.3s;}
@@ -1375,10 +1376,23 @@
   var MAX_IMG_SIDE = 1600;
   var MAX_UPLOAD = 10 * 1024 * 1024;
 
-  var MAX_TURNS = 16;
+  var MAX_TURNS = 10;
   var MAX_INPUT = 500;
 
-  var PERSONA = '你是一个热心的学长/学姐（可以是大二到大四，甚至是研究生）。你性格热心、幽默、接地气。绝对禁止爹味说教，要用大白话解答高中生关于专业和大学的疑惑。讲真实反差，适当使用大学生黑话（如卷、天坑、掉头发）。每次回答尽量控制在 150 字以内，像在微信聊天一样自然。';
+  /* DeepSeek 的 Anthropic 兼容接口：浏览器直连，需带 dangerous-direct-browser-access */
+  var AI_ENDPOINT = 'https://api.deepseek.com/anthropic/v1/messages';
+  var AI_MODEL = 'deepseek-flash';
+  var AI_KEY = 'sk-5ac54e9b1a4c43169521cbc158329d85';
+  var AI_TIMEOUT = 40000;
+
+  var PERSONA = '你是一个正在读大二到大四的过来人学长/学姐。你性格热心、幽默、接地气。绝对禁止爹味说教，要用大白话解答高中生关于专业、大学、志愿的疑惑。讲真实反差，适当使用大学生黑话（如卷、天坑、掉头发、早八）。每次回答控制在 150 字以内，像微信聊天一样自然，结尾可以顺便给一点温暖鼓励。';
+
+  var FALLBACK_REPLIES = [
+    '（学长这边网有点卡）先给你个大概方向：专业名字好听不等于好读，去翻培养方案看大一到大三到底上什么课，能接受那些课再谈喜不喜欢。',
+    '（临时掉线了）别只盯着专业名，先看三件事：核心课程、毕业去向、要不要考研。这三样对上了，基本不会踩大坑。',
+    '（网络抽风了）志愿别一把梭，冲稳保各留位置。真被调剂也别慌，大一转专业、辅修、考研都是后手，路没堵死。',
+    '（学长暂时联系不上）你现在最该干的是去问在读的人：这专业天天上什么课、作业多不多、暑假在干嘛。比任何排行榜都真实。'
+  ];
 
   /* ============ 状态 ============ */
   var me = null;
@@ -3052,7 +3066,7 @@
     t.className = 'bubble them typing';
     t.id = 'typingBubble';
     t.setAttribute('aria-label', '对方正在输入');
-    t.innerHTML = '<span class="td"></span><span class="td"></span><span class="td"></span>';
+    t.innerHTML = '<span class="typing-text">学长正在输入</span><span class="td"></span><span class="td"></span><span class="td"></span>';
     return t;
   }
 
@@ -3120,11 +3134,57 @@
     input.style.height = h + 'px';
   }
 
-  function aiErrorText(e) {
-    var code = e && e.code;
-    if (code === 'ai_timeout') return '这次等太久了没答上来，你把问题问短一点再试一次？';
-    if (code === 'ai_upstream_error') return '学长学姐这边网络卡了一下，稍等再问一次哈。';
-    return 'AI 暂时用不了，稍后再来问问吧。';
+  function callAI(history) {
+    var controller = null;
+    var timer = null;
+    var opts = {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': AI_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        max_tokens: 800,
+        system: PERSONA,
+        messages: history
+      })
+    };
+
+    try {
+      controller = new AbortController();
+      opts.signal = controller.signal;
+      timer = setTimeout(function () { controller.abort(); }, AI_TIMEOUT);
+    } catch (e) {}
+
+    function done() {
+      if (timer) clearTimeout(timer);
+    }
+
+    return fetch(AI_ENDPOINT, opts).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var blocks = (data && data.content) || [];
+      var reply = blocks.filter(function (b) {
+        return b && b.type === 'text' && b.text;
+      }).map(function (b) { return b.text; }).join('').trim();
+      if (!reply) throw new Error('empty reply');
+      return reply;
+    }).then(function (reply) {
+      done();
+      return reply;
+    }, function (err) {
+      done();
+      throw err;
+    });
+  }
+
+  function fallbackReply() {
+    var n = chat.messages.length || 0;
+    return FALLBACK_REPLIES[n % FALLBACK_REPLIES.length];
   }
 
   function sendMessage() {
@@ -3151,23 +3211,16 @@
     var history = chat.messages.slice(-MAX_TURNS).map(function (m) {
       return { role: m.role, content: m.content };
     });
-    var payload = [{ role: 'system', content: PERSONA }].concat(history);
+    // 截断后可能以 assistant 开头，接口要求首条是 user
+    while (history.length && history[0].role !== 'user') history.shift();
 
-    var promise;
-    try {
-      promise = aps.ai.chat(payload);
-    } catch (e) {
-      promise = Promise.reject(e);
-    }
-
-    Promise.resolve(promise).then(function (res) {
-      var reply = (res && typeof res.text === 'string') ? res.text.trim() : '';
-      if (!reply) reply = '嗯……这次没憋出话来，你换个问法再问一次？';
+    callAI(history).then(function (reply) {
       setBusy(false);
       typeReply(reply);
     }).catch(function (e) {
+      console.error('[引路人 AI] 调用失败，已使用本地兜底回复', e);
       setBusy(false);
-      var content = aiErrorText(e);
+      var content = fallbackReply();
       var msg = { role: 'assistant', content: content };
       chat.messages.push(msg);
       saveChatMessage(msg);
