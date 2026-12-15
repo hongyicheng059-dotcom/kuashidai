@@ -547,6 +547,31 @@
   .mine-state.on svg{fill:currentColor;stroke:currentColor;}
   .mine-state.fav.on{color:var(--accent);}
 
+  /* 我的帖子 */
+  .mypost-list{display:flex;flex-direction:column;gap:12px;}
+  .mypost-card{
+    background:var(--surface);border-radius:var(--r-lg);padding:18px 16px 14px;
+    box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:10px;
+  }
+  .mp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .mp-tag{font-size:11.5px;color:var(--muted);background:rgba(29,29,31,0.04);padding:3px 9px;border-radius:999px;}
+  .mp-status{font-size:11.5px;font-weight:600;color:var(--accent);}
+  .mp-status.is-private{color:var(--muted-2);}
+  .mp-text{margin:0;font-size:14px;line-height:1.7;color:#3A3A3C;word-break:break-word;}
+  .mp-meta{font-size:11.5px;color:var(--muted-2);}
+  .mp-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:2px;}
+  .mp-btn{
+    appearance:none;border:0;background:rgba(29,29,31,0.05);color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:999px;
+    cursor:pointer;min-height:34px;
+    transition:background-color 150ms ease, transform 150ms cubic-bezier(.2,.8,.3,1);
+  }
+  .mp-btn:hover{background:rgba(29,29,31,0.09);}
+  .mp-btn:active{transform:scale(.96);}
+  .mp-btn.danger{background:rgba(255,59,48,0.08);color:#D14B3E;}
+  .mp-btn.danger:hover{background:rgba(255,59,48,0.14);}
+  .mp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
   /* 弹窗（居中，最高层级，必可关闭） */
   .sheet-mask{
     position:fixed;inset:0;background:rgba(17,17,19,0.28);opacity:0;pointer-events:none;
@@ -983,6 +1008,17 @@
       <div class="mine-list" id="mineList"></div>
     </section>
 
+    <!-- 我的帖子 -->
+    <section class="view" id="view-myPosts" role="region" aria-labelledby="myPostsTitle">
+      <div class="sub-head">
+        <button class="back-btn" id="myPostsBack" type="button" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h1 class="sub-title" id="myPostsTitle">我的帖子</h1>
+      </div>
+      <div class="mypost-list" id="myPostsList"></div>
+    </section>
+
     <!-- 登录 / 注册 -->
     <section class="view" id="view-auth" role="region" aria-labelledby="authTitle">
       <div class="view-head">
@@ -1043,6 +1079,13 @@
           <span class="mi-badge" id="meMsgBadge" style="display:none"></span>
           <svg class="mi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
+        <button class="me-item" id="meMyPosts" type="button">
+          <span class="mi-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.2L19 8.3V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 7 20z"/><path d="M14 3.8V8.5h4.6"/><path d="M9.6 12.4h5"/><path d="M9.6 15.6h3.4"/></svg>
+          </span>
+          <span class="mi-label">我的帖子</span>
+          <svg class="mi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
         <button class="me-item" id="meLikes" type="button">
           <span class="mi-ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 7.5a4.2 4.2 0 0 1 7 3.2C19 15.6 12 20 12 20z"/></svg>
@@ -1069,13 +1112,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.6 7l.8 11.4A1.8 1.8 0 0 0 9.2 20h5.6a1.8 1.8 0 0 0 1.8-1.6L17.4 7"/></svg>
           </span>
           <span class="mi-label">清空本地数据</span>
-          <svg class="mi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-        <button class="me-item" id="meAdmin" type="button" style="display:none">
-          <span class="mi-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 1.9 3.2-.3.9 3.1 2.3 2.2-1.7 2.7.3 3.2-3.1.9-2.2 2.3-2.7-1.7-3.2.3-.9-3.1-2.3-2.2 1.7-2.7-.3-3.2 3.1-.9z"/><circle cx="12" cy="11.8" r="2.4"/></svg>
-          </span>
-          <span class="mi-label">管理台</span>
           <svg class="mi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
       </div>
@@ -1129,79 +1165,6 @@
         <button class="pf-action danger" id="pfLogout" type="button">退出登录</button>
       </div>
       <input id="pfFile" type="file" accept="image/*" style="display:none" aria-label="选择头像图片">
-    </section>
-
-    <!-- 管理台 -->
-    <section class="view" id="view-admin" role="region" aria-labelledby="adminTitle">
-      <div class="view-head">
-        <h1 class="view-title" id="adminTitle">管理台</h1>
-        <p class="view-sub">你是这个应用的管理员，注册入口对所有人开放 —— 把链接发出去之前先想清楚这一点。</p>
-        <button class="link-btn" id="adminBack" type="button" style="padding-left:0">← 返回「我」</button>
-      </div>
-
-      <div class="admin-sec">
-        <h3>收信邮箱</h3>
-        <p class="desc">有人发帖、有人点赞时，自动往这个邮箱发一封提醒。邮件可能被当成垃圾邮件，第一次用的时候去垃圾箱翻一下，把发件地址加进白名单。</p>
-        <div class="admin-field">
-          <label for="adminTo">收通知的邮箱</label>
-          <input class="admin-input" id="adminTo" type="email" autocomplete="off" placeholder="比如 you@example.com">
-        </div>
-        <div class="admin-field">
-          <label for="adminSmtpHost">邮件服务器（主机名:端口）</label>
-          <input class="admin-input" id="adminSmtpHost" type="text" autocomplete="off" placeholder="比如 smtp.qq.com:465">
-        </div>
-        <div class="admin-field">
-          <label for="adminSmtpUser">邮箱账号</label>
-          <input class="admin-input" id="adminSmtpUser" type="email" autocomplete="off" placeholder="通常就是完整邮箱地址，不需要认证可留空">
-        </div>
-        <div class="admin-field">
-          <label for="adminSmtpPass">密码 / 授权码</label>
-          <input class="admin-input" id="adminSmtpPass" type="password" autocomplete="new-password" placeholder="留空表示不修改">
-        </div>
-        <div class="auth-hint" id="adminSmtpPassHint" style="padding-bottom:10px"></div>
-        <div class="admin-field">
-          <label for="adminSmtpFrom">发件邮箱（留空用上面的账号）</label>
-          <input class="admin-input" id="adminSmtpFrom" type="email" autocomplete="off" placeholder="大多数情况不用填">
-        </div>
-        <div class="admin-field">
-          <label for="adminSmtpSec">加密方式（留空自动判断）</label>
-          <input class="admin-input" id="adminSmtpSec" type="text" autocomplete="off" placeholder="ssl / starttls / none">
-        </div>
-        <div style="display:flex;gap:10px;padding-top:4px">
-          <button class="btn-primary" id="adminSaveNotify" type="button">保存邮件设置</button>
-        </div>
-        <p class="auth-hint" style="padding-top:10px">QQ / 163 / 企业微信邮箱要填「授权码」而不是登录密码。</p>
-      </div>
-
-      <div class="admin-sec">
-        <h3>运行情况</h3>
-        <div id="adminMetrics"><div class="admin-empty">正在读取…</div></div>
-      </div>
-
-      <div class="admin-sec">
-        <h3>用户与角色</h3>
-        <p class="desc">忘记密码只能由你在这里重置成一个临时密码，然后当面或私下转告本人。这就是他之后登录用的密码，不要发在群里。</p>
-        <div id="adminUsers"><div class="admin-empty">正在读取…</div></div>
-      </div>
-
-      <div class="admin-sec">
-        <h3>大家发的帖子</h3>
-        <p class="desc">导出成 Excel 打得开的表格，导出走服务端，超过 500 条也不会少。</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-bottom:12px">
-          <button class="btn-primary" id="adminExportPosts" type="button">导出表格</button>
-          <button class="btn-ghost" id="adminRefresh" type="button">刷新</button>
-        </div>
-        <div id="adminPosts"><div class="admin-empty">正在读取…</div></div>
-      </div>
-
-      <div class="admin-sec">
-        <h3>数据备份</h3>
-        <p class="desc">定期做一次备份，改坏了还能退回去。</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-bottom:12px">
-          <button class="btn-primary" id="adminBackup" type="button">立即备份</button>
-        </div>
-        <div id="adminBackups"><div class="admin-empty">正在读取…</div></div>
-      </div>
     </section>
 
   </main>
@@ -1269,6 +1232,22 @@
   <div class="sheet-foot">
     <button class="btn-ghost" id="sheetResetCancel" type="button" style="flex:1">取消</button>
     <button class="btn-danger" id="sheetResetOk" type="button" style="flex:1">确定清空</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetPostDelete" role="dialog" aria-modal="true" aria-labelledby="sheetPostDeleteTitle">
+  <div class="sheet-head">
+    <h2 class="sheet-title" id="sheetPostDeleteTitle">删除帖子</h2>
+    <button class="sheet-close" id="sheetPostDeleteClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <p class="sheet-text">确定要删除这条帖子吗？删除后不可恢复。评论和点赞也会一并清掉。</p>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn-ghost" id="sheetPostDeleteCancel" type="button" style="flex:1">取消</button>
+    <button class="btn-danger" id="sheetPostDeleteOk" type="button" style="flex:1">确定删除</button>
   </div>
 </div>
 
@@ -1362,13 +1341,14 @@
 
   /* ============ 常量 ============ */
   var TABS = ['guide', 'explore', 'community', 'me'];
-  var ALL_VIEWS = ['guide', 'explore', 'community', 'me', 'detail', 'mine', 'auth', 'admin', 'major', 'profile'];
+  var ALL_VIEWS = ['guide', 'explore', 'community', 'me', 'detail', 'mine', 'myPosts', 'auth', 'major', 'profile'];
 
   var CHAT_COLL = 'bp_chat_v1';
   var LIKE_COLL = 'bp_likes_v1';
   var FAV_COLL = 'bp_favs_v1';
   var PROFILE_COLL = 'bp_profile_v1';
   var PROFILE_LS_KEY = 'ks_profile_v1';
+  var MY_POSTS_LS_KEY = 'ks_my_posts_v1';
 
   var SHARED_POSTS = 'bpx_posts_v1';
   var SHARED_COMMENTS = 'bpx_comments_v1';
@@ -1471,7 +1451,7 @@
   }
 
   /* ============ 路由 ============ */
-  var VALID_ROUTES = TABS.concat(['detail', 'mine', 'auth', 'admin', 'major', 'profile']);
+  var VALID_ROUTES = TABS.concat(['detail', 'mine', 'myPosts', 'auth', 'major', 'profile']);
 
   function parseHash() {
     var raw = (location.hash || '').replace(/^#\/?/, '').trim();
@@ -1534,8 +1514,8 @@
       return;
     }
     if (route === 'mine') { openMine(param === 'favs' ? 'favs' : 'likes', push === true); return; }
+    if (route === 'myPosts') { openMyPosts(push === true); return; }
     if (route === 'auth') { goAuth(push === true); return; }
-    if (route === 'admin') { openAdmin(push === true); return; }
     if (route === 'profile') { openProfile(push === true); return; }
     if (TABS.indexOf(route) < 0) route = 'guide';
     current = route;
@@ -1559,7 +1539,7 @@
 
   function goAuth(push) {
     closeSheet();
-    if (current !== 'auth' && current !== 'detail' && current !== 'admin' && current !== 'mine') returnTo = current;
+    if (current !== 'auth' && current !== 'detail' && current !== 'myPosts' && current !== 'mine') returnTo = current;
     current = 'auth';
     showView('auth');
     updateTabs('');
@@ -1568,21 +1548,6 @@
     scrollTop();
     var uInput = $('authUser');
     if (uInput && !me) { try { uInput.focus(); } catch (e) {} }
-  }
-
-  function openAdmin(push) {
-    if (!me || me.role !== 'admin') {
-      toast('只有管理员能进管理台');
-      goTrip('me', '', push === true);
-      return;
-    }
-    closeSheet();
-    current = 'admin';
-    showView('admin');
-    updateTabs('');
-    if (push) setHash('admin', '');
-    scrollTop();
-    loadAdmin();
   }
 
   function openProfile(push) {
@@ -1602,7 +1567,7 @@
   }
 
   /* ============ 弹窗（修复：可关闭、不被遮挡） ============ */
-  var SHEET_IDS = ['sheetMsg', 'sheetAbout', 'sheetReset', 'sheetLogin', 'sheetPost', 'sheetProfile', 'sheetLogout'];
+  var SHEET_IDS = ['sheetMsg', 'sheetAbout', 'sheetReset', 'sheetLogin', 'sheetPost', 'sheetPostDelete', 'sheetProfile', 'sheetLogout'];
 
   function openSheet(id) {
     closeSheet();
@@ -2096,6 +2061,63 @@
     return 'hs';
   }
 
+  function loadMyPosts() {
+    try {
+      var raw = window.localStorage.getItem(MY_POSTS_LS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveMyPosts(list) {
+    try {
+      window.localStorage.setItem(MY_POSTS_LS_KEY, JSON.stringify(list || []));
+    } catch (e) {}
+  }
+
+  function upsertMyPost(rec) {
+    if (!rec || !rec.id) return;
+    var list = loadMyPosts();
+    var hit = false;
+    list.forEach(function (p) {
+      if (p && p.id === rec.id) {
+        hit = true;
+        p.text = rec.text;
+        p.tag = rec.tag;
+        p.image_path = rec.image_path || '';
+        p.image_name = rec.image_name || '';
+        p.ts = rec.ts;
+        p.by = rec.by;
+        p.by_id = rec.by_id != null ? String(rec.by_id) : '';
+        p.visibility = rec.visibility === 'private' ? 'private' : 'public';
+        if (typeof rec.likes === 'number') p.likes = rec.likes;
+        if (typeof rec.views === 'number') p.views = rec.views;
+      }
+    });
+    if (!hit) {
+      list.push({
+        id: rec.id,
+        text: rec.text || '',
+        tag: rec.tag || '普通本科',
+        image_path: rec.image_path || '',
+        image_name: rec.image_name || '',
+        likes: typeof rec.likes === 'number' ? rec.likes : 0,
+        views: typeof rec.views === 'number' ? rec.views : 0,
+        ts: rec.ts || Date.now(),
+        by: rec.by || '',
+        by_id: rec.by_id != null ? String(rec.by_id) : '',
+        visibility: rec.visibility === 'private' ? 'private' : 'public'
+      });
+    }
+    saveMyPosts(list);
+  }
+
+  function dropMyPost(id) {
+    saveMyPosts(loadMyPosts().filter(function (p) { return !p || p.id !== id; }));
+  }
+
   function loadSharedPosts() {
     try {
       var all = aps.shared.list(SHARED_POSTS) || [];
@@ -2111,9 +2133,39 @@
           views: typeof v.views === 'number' ? v.views : 0,
           ts: typeof v.ts === 'number' ? v.ts : 0,
           by: typeof v.by === 'string' ? v.by : '',
-          by_id: v.by_id != null ? String(v.by_id) : ''
+          by_id: v.by_id != null ? String(v.by_id) : '',
+          visibility: v.visibility === 'private' ? 'private' : 'public'
         };
       }).filter(function (p) { return p.text; });
+
+      // 本地记录合并：后端不可用时也能看到自己刚发的帖子，并保留最新可见状态
+      loadMyPosts().forEach(function (lp) {
+        if (!lp || !lp.id || !lp.text) return;
+        var hit = null;
+        for (var i = 0; i < sharedPosts.length; i++) {
+          if (sharedPosts[i].id === lp.id) { hit = sharedPosts[i]; break; }
+        }
+        var vis = lp.visibility === 'private' ? 'private' : 'public';
+        if (hit) {
+          hit.visibility = vis;
+          if (lp.by) hit.by = lp.by;
+          if (lp.by_id != null) hit.by_id = String(lp.by_id);
+          return;
+        }
+        sharedPosts.push({
+          id: lp.id,
+          text: lp.text,
+          tag: IDENT_TAGS.indexOf(lp.tag) >= 0 ? lp.tag : '普通本科',
+          image_path: lp.image_path || '',
+          image_name: lp.image_name || '',
+          likes: typeof lp.likes === 'number' ? lp.likes : 0,
+          views: typeof lp.views === 'number' ? lp.views : 0,
+          ts: typeof lp.ts === 'number' ? lp.ts : 0,
+          by: lp.by || '',
+          by_id: lp.by_id != null ? String(lp.by_id) : '',
+          visibility: vis
+        });
+      });
     } catch (e) {
       sharedPosts = [];
     }
@@ -2172,7 +2224,9 @@
   ];
 
   function userPostsAsCards() {
-    return sharedPosts.map(function (p) {
+    return sharedPosts.filter(function (p) {
+      return p.visibility !== 'private';
+    }).map(function (p) {
       return {
         id: p.id,
         tag: p.tag,
@@ -2987,7 +3041,8 @@
       return aps.storage.upload(blob);
     }).then(function (res) {
       var id = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8);
-      aps.shared.set(SHARED_POSTS, id, {
+      var rec = {
+        id: id,
         text: text,
         tag: postDraft.tag,
         image_path: res ? res.path : '',
@@ -2996,8 +3051,22 @@
         views: 0,
         ts: Date.now(),
         by: profile.nick || me.username || '匿名同学',
-        by_id: me.id
+        by_id: me.id != null ? String(me.id) : '',
+        visibility: 'public'
+      };
+      aps.shared.set(SHARED_POSTS, id, {
+        text: rec.text,
+        tag: rec.tag,
+        image_path: rec.image_path,
+        image_name: rec.image_name,
+        likes: 0,
+        views: 0,
+        ts: rec.ts,
+        by: rec.by,
+        by_id: me.id,
+        visibility: rec.visibility
       });
+      upsertMyPost(rec);
       loadSharedPosts();
       submitPostBusy = false;
       if (ok) { ok.disabled = false; ok.textContent = '发布'; }
@@ -3355,8 +3424,6 @@
       else { badge.style.display = 'none'; badge.textContent = ''; }
     }
 
-    var adminItem = $('meAdmin');
-    if (adminItem) adminItem.style.display = (me && me.role === 'admin') ? '' : 'none';
   }
 
   var NOTICE_SEEN_KEY = 'bp_notice_seen_v1';
@@ -3806,6 +3873,194 @@
     if (back) back.addEventListener('click', function () { goTrip('me', '', true); });
   }
 
+  /* ============ 我的帖子 ============ */
+  var pendingDeletePostId = '';
+
+  function myPostsOf() {
+    if (!me) return [];
+    var myId = me.id != null ? String(me.id) : '';
+    var seen = {};
+    var list = [];
+
+    loadMyPosts().forEach(function (p) {
+      if (!p || !p.id || !p.text) return;
+      if (p.by_id != null && myId && String(p.by_id) !== myId) return;
+      seen[p.id] = true;
+      list.push({
+        id: p.id,
+        text: p.text,
+        tag: p.tag || '普通本科',
+        image_path: p.image_path || '',
+        image_name: p.image_name || '',
+        likes: typeof p.likes === 'number' ? p.likes : 0,
+        views: typeof p.views === 'number' ? p.views : 0,
+        ts: typeof p.ts === 'number' ? p.ts : 0,
+        by: p.by || '',
+        by_id: p.by_id != null ? String(p.by_id) : '',
+        visibility: p.visibility === 'private' ? 'private' : 'public'
+      });
+    });
+
+    sharedPosts.forEach(function (p) {
+      if (String(p.by_id) !== myId || seen[p.id]) return;
+      seen[p.id] = true;
+      list.push({
+        id: p.id,
+        text: p.text,
+        tag: p.tag,
+        image_path: p.image_path,
+        image_name: p.image_name,
+        likes: p.likes,
+        views: p.views,
+        ts: p.ts,
+        by: p.by,
+        by_id: String(p.by_id),
+        visibility: p.visibility === 'private' ? 'private' : 'public'
+      });
+    });
+
+    list.sort(function (a, b) { return b.ts - a.ts; });
+    return list;
+  }
+
+  function openMyPosts(push) {
+    if (!me) {
+      toast('请先登录哦~');
+      openSheet('sheetLogin');
+      return;
+    }
+    closeSheet();
+    current = 'myPosts';
+    showView('myPosts');
+    updateTabs('');
+    if (push) setHash('myPosts', '');
+    renderMyPosts();
+    scrollTop();
+  }
+
+  function renderMyPosts() {
+    var box = $('myPostsList');
+    if (!box) return;
+    var list = myPostsOf();
+    if (!list.length) {
+      box.innerHTML = '<div class="cm-empty">你还没有发布过帖子，去平行时空分享一条吧</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function (p) {
+      var priv = p.visibility === 'private';
+      html += '<article class="mypost-card">' +
+        '<div class="mp-top">' +
+          '<span class="mp-tag">' + esc(p.tag) + '</span>' +
+          '<span class="mp-status' + (priv ? ' is-private' : '') + '">' + (priv ? '私密' : '公开') + '</span>' +
+        '</div>' +
+        '<p class="mp-text">' + esc(p.text) + '</p>' +
+        '<div class="mp-meta">' + esc(fmtFullTime(p.ts)) + ' · ' + (p.likes || 0) + ' 赞 · ' + commentCount(p.id) + ' 评论</div>' +
+        '<div class="mp-actions">' +
+          (priv
+            ? '<button class="mp-btn" type="button" data-vis="public" data-id="' + esc(p.id) + '">设为公开</button>'
+            : '<button class="mp-btn" type="button" data-vis="private" data-id="' + esc(p.id) + '">设为私密</button>') +
+          '<button class="mp-btn danger" type="button" data-del="' + esc(p.id) + '">删除</button>' +
+        '</div>' +
+      '</article>';
+    });
+    box.innerHTML = html;
+  }
+
+  function setMyPostVisibility(id, vis) {
+    var rec = null;
+    loadMyPosts().forEach(function (p) { if (p && p.id === id) rec = p; });
+    if (!rec) {
+      sharedPosts.forEach(function (p) {
+        if (p.id !== id) return;
+        rec = {
+          id: p.id, text: p.text, tag: p.tag, image_path: p.image_path,
+          image_name: p.image_name, likes: p.likes, views: p.views,
+          ts: p.ts, by: p.by, by_id: p.by_id, visibility: p.visibility
+        };
+      });
+    }
+    if (!rec) { toast('这条帖子不在本地记录里，刷新后再试'); return; }
+
+    rec.visibility = vis === 'private' ? 'private' : 'public';
+    upsertMyPost(rec);
+
+    try {
+      aps.shared.set(SHARED_POSTS, id, {
+        text: rec.text,
+        tag: rec.tag,
+        image_path: rec.image_path || '',
+        image_name: rec.image_name || '',
+        likes: typeof rec.likes === 'number' ? rec.likes : 0,
+        views: typeof rec.views === 'number' ? rec.views : 0,
+        ts: rec.ts,
+        by: rec.by,
+        by_id: rec.by_id,
+        visibility: rec.visibility
+      });
+    } catch (e) {}
+
+    loadSharedPosts();
+    renderMyPosts();
+    try { renderPosts(); } catch (e) {}
+    toast(rec.visibility === 'private' ? '已设为私密' : '已设为公开');
+  }
+
+  function askDeleteMyPost(id) {
+    pendingDeletePostId = id || '';
+    openSheet('sheetPostDelete');
+  }
+
+  function deleteMyPost(id) {
+    try { aps.shared.remove(SHARED_POSTS, id); } catch (e) {}
+
+    sharedComments.forEach(function (c) {
+      if (c.post_id === id) { try { aps.shared.remove(SHARED_COMMENTS, c.id); } catch (e) {} }
+    });
+    sharedReplies.forEach(function (r) {
+      if (r.post_id === id) { try { aps.shared.remove(SHARED_REPLIES, r.id); } catch (e) {} }
+    });
+
+    delete likedIds[id];
+    delete favIds[id];
+    try { aps.db.remove(LIKE_COLL, id); } catch (e) {}
+    try { aps.db.remove(FAV_COLL, id); } catch (e) {}
+
+    dropMyPost(id);
+    loadSharedPosts();
+    loadSharedComments();
+    loadSharedReplies();
+
+    if (current === 'detail' && currentPostId === id) goTrip('community', '', true);
+    renderMyPosts();
+    try { renderPosts(); } catch (e) {}
+    toast('帖子已删除');
+  }
+
+  function bindMyPosts() {
+    var back = $('myPostsBack');
+    if (back) back.addEventListener('click', function () { goTrip('me', '', true); });
+
+    var box = $('myPostsList');
+    if (box) box.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || !box.contains(btn)) return;
+      var delId = btn.getAttribute('data-del');
+      if (delId) { askDeleteMyPost(delId); return; }
+      var vis = btn.getAttribute('data-vis');
+      var vid = btn.getAttribute('data-id');
+      if (vis && vid) setMyPostVisibility(vid, vis);
+    });
+
+    var ok = $('sheetPostDeleteOk');
+    if (ok) ok.addEventListener('click', function () {
+      var id = pendingDeletePostId;
+      pendingDeletePostId = '';
+      closeSheet();
+      if (id) deleteMyPost(id);
+    });
+  }
+
   /* ============ 登录 / 注册 ============ */
   function setAuthMode(m) {
     authMode = m === 'register' ? 'register' : 'login';
@@ -3980,6 +4235,9 @@
       renderMe();
     });
 
+    var myPostsB = $('meMyPosts');
+    if (myPostsB) myPostsB.addEventListener('click', function () { openMyPosts(true); });
+
     var likesB = $('meLikes');
     if (likesB) likesB.addEventListener('click', function () { openMine('likes', true); });
 
@@ -3992,9 +4250,6 @@
     var reset = $('meReset');
     if (reset) reset.addEventListener('click', function () { openSheet('sheetReset'); });
 
-    var adminBtn = $('meAdmin');
-    if (adminBtn) adminBtn.addEventListener('click', function () { openAdmin(true); });
-
     renderMe();
   }
 
@@ -4005,7 +4260,8 @@
     var closers = [
       'sheetMsgClose', 'sheetMsgOk', 'sheetAboutClose', 'sheetAboutOk',
       'sheetResetClose', 'sheetResetCancel', 'sheetLoginClose', 'sheetLoginCancel',
-      'sheetPostClose', 'sheetPostCancel', 'sheetProfileClose', 'sheetProfileCancel',
+      'sheetPostClose', 'sheetPostCancel', 'sheetPostDeleteClose', 'sheetPostDeleteCancel',
+      'sheetProfileClose', 'sheetProfileCancel',
       'sheetLogoutClose', 'sheetLogoutCancel'
     ];
     closers.forEach(function (id) {
@@ -4039,241 +4295,6 @@
     return (n / 1048576).toFixed(1) + ' MB';
   }
 
-  function loadAdmin() {
-    loadAdminSettings();
-    loadAdminMetrics();
-    loadAdminUsers();
-    loadAdminPosts();
-    loadAdminBackups();
-  }
-
-  function loadAdminSettings() {
-    var hint = $('adminSmtpPassHint');
-    aps.settings.all().then(function (res) {
-      var s = (res && res.settings) || {};
-      if ($('adminTo')) $('adminTo').value = s['notify.defaultTo'] || '';
-      if ($('adminSmtpHost')) $('adminSmtpHost').value = s['smtp.host'] || '';
-      if ($('adminSmtpUser')) $('adminSmtpUser').value = s['smtp.user'] || '';
-      if ($('adminSmtpFrom')) $('adminSmtpFrom').value = s['smtp.from'] || '';
-      if ($('adminSmtpSec')) $('adminSmtpSec').value = s['smtp.security'] || '';
-      if ($('adminSmtpPass')) $('adminSmtpPass').value = '';
-      var pw = s['smtp.password'] || '';
-      if (hint) {
-        hint.textContent = pw
-          ? '当前已保存：' + pw + '（输入框留空表示不修改）'
-          : '还没有设置密码 / 授权码；不需要认证的邮件服务器可以留空。';
-      }
-    }).catch(function (e) {
-      if (hint) hint.textContent = (e && e.message) || '设置读取失败，刷新后再试。';
-    });
-  }
-
-  function saveAdminSettings() {
-    var btn = $('adminSaveNotify');
-    if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
-
-    var jobs = [
-      ['notify.defaultTo', (($('adminTo') || {}).value || '').trim()],
-      ['smtp.host', (($('adminSmtpHost') || {}).value || '').trim()],
-      ['smtp.user', (($('adminSmtpUser') || {}).value || '').trim()],
-      ['smtp.from', (($('adminSmtpFrom') || {}).value || '').trim()],
-      ['smtp.security', (($('adminSmtpSec') || {}).value || '').trim()]
-    ];
-    var pwVal = (($('adminSmtpPass') || {}).value || '');
-
-    var chain = Promise.resolve();
-    jobs.forEach(function (j) {
-      chain = chain.then(function () { return aps.settings.set(j[0], j[1]); });
-    });
-    if (pwVal) chain = chain.then(function () { return aps.settings.set('smtp.password', pwVal); });
-
-    chain.then(function () {
-      if (btn) { btn.disabled = false; btn.textContent = '保存邮件设置'; }
-      if ($('adminSmtpPass')) $('adminSmtpPass').value = '';
-      toast('已保存');
-      loadAdminSettings();
-    }).catch(function (e) {
-      if (btn) { btn.disabled = false; btn.textContent = '保存邮件设置'; }
-      toast((e && e.message) || '保存失败，稍后再试');
-    });
-  }
-
-  function loadAdminMetrics() {
-    var box = $('adminMetrics');
-    if (!box) return;
-    aps.admin.metrics().then(function (m) {
-      m = m || {};
-      var errs = 0;
-      var paths = m.paths || {};
-      Object.keys(paths).forEach(function (k) {
-        var p = paths[k] || {};
-        errs += p.errors || 0;
-      });
-      var since = m.since ? new Date(m.since * 1000).toLocaleString() : '—';
-      var rows = '';
-      function row(label, val) {
-        rows += '<div class="admin-row"><span class="ar-label">' + esc(label) + '</span><span class="ar-value">' + esc(val) + '</span></div>';
-      }
-      row('每人一份的数据', (m.count_private || 0) + ' 条');
-      row('共享数据', (m.count_shared || 0) + ' 条');
-      row('表单提交', (m.count_inbox || 0) + ' 条');
-      row('占用空间', fmtBytes(m.data_bytes));
-      row('最近有没有出错', errs === 0 ? '一切正常' : (errs + ' 次出错'));
-      row('从什么时候开始统计', since);
-      rows += '<details style="margin-top:8px"><summary style="font-size:12px;color:var(--muted-2);cursor:pointer">接口明细（给懂行的人看）</summary>' +
-        '<div style="font-size:12px;color:var(--muted);padding-top:8px;line-height:1.9">' +
-        (Object.keys(paths).length
-          ? Object.keys(paths).map(function (k) {
-              var p = paths[k] || {};
-              return esc(k) + '：' + (p.requests || 0) + ' 次请求 / ' + (p.errors || 0) + ' 次错误 / 平均 ' + Math.round(p.avg_ms || 0) + 'ms';
-            }).join('<br>')
-          : '还没有记录') +
-        '</div></details>';
-      box.innerHTML = rows;
-    }).catch(function () {
-      if (box) box.innerHTML = '<div class="admin-empty">读取失败，刷新后再试。</div>';
-    });
-  }
-
-  function loadAdminUsers() {
-    var box = $('adminUsers');
-    if (!box) return;
-    aps.admin.users.list().then(function (res) {
-      var items = (res && res.items) || [];
-      if (!items.length) {
-        box.innerHTML = '<div class="admin-empty">还没有其他用户。</div>';
-        return;
-      }
-      var html = '';
-      items.forEach(function (u) {
-        var isAdmin = u.role === 'admin';
-        var isMe = me && String(u.id) === String(me.id);
-        var created = u.created_at ? new Date(u.created_at * 1000).toLocaleString() : '—';
-        html += '<div class="admin-row" data-uid="' + esc(String(u.id)) + '" style="align-items:flex-start">' +
-          '<div style="flex:1;min-width:0">' +
-            '<div style="font-weight:600;color:var(--ink);word-break:break-all">' + esc(u.username) + (isAdmin ? ' · 管理员' : '') + (isMe ? ' · 你' : '') + '</div>' +
-            '<div style="font-size:12px;color:var(--muted-2)">' + esc(created) + '</div>' +
-          '</div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
-            (!isAdmin ? '<button class="btn-ghost" data-act="promote" type="button">设为管理员</button>' : '') +
-            (isAdmin && !isMe ? '<button class="btn-ghost" data-act="demote" type="button">取消管理员</button>' : '') +
-            '<button class="btn-ghost" data-act="reset" type="button">重置密码</button>' +
-          '</div>' +
-        '</div>';
-      });
-      box.innerHTML = html;
-      box.onclick = function (e) {
-        var b = e.target && e.target.closest ? e.target.closest('button[data-act]') : null;
-        if (!b) return;
-        var row = b.closest('[data-uid]');
-        if (!row) return;
-        var uid = row.getAttribute('data-uid');
-        var act = b.getAttribute('data-act');
-        if (act === 'reset') {
-          if (!confirm('确定给这个用户重置一个临时密码吗？旧密码会立刻失效。')) return;
-          b.disabled = true;
-          aps.admin.users.resetPassword(Number(uid)).then(function (r) {
-            b.disabled = false;
-            var p = (r && r.password) || '';
-            alert('临时密码：' + p + '\n\n这就是他之后登录用的密码，请当面或私下转告，不要发在群里。');
-          }).catch(function (err) {
-            b.disabled = false;
-            toast((err && err.message) || '重置失败');
-          });
-        } else {
-          var role = act === 'promote' ? 'admin' : 'user';
-          b.disabled = true;
-          aps.admin.users.setRole(Number(uid), role).then(function () {
-            toast('已更新');
-            loadAdminUsers();
-          }).catch(function (err) {
-            b.disabled = false;
-            toast((err && err.message) || '操作失败');
-          });
-        }
-      };
-    }).catch(function () {
-      if (box) box.innerHTML = '<div class="admin-empty">读取失败，刷新后再试。</div>';
-    });
-  }
-
-  function loadAdminPosts() {
-    var box = $('adminPosts');
-    if (!box) return;
-    try { loadSharedPosts(); } catch (e) {}
-    if (!sharedPosts.length) {
-      box.innerHTML = '<div class="admin-empty">还没有人发帖。</div>';
-      return;
-    }
-    var list = sharedPosts.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 20);
-    var html = '';
-    list.forEach(function (p) {
-      html += '<div class="admin-row" style="align-items:flex-start">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:2px">' + esc(p.tag) + (p.by ? ' · ' + esc(p.by) : '') + '</div>' +
-          '<div style="font-size:13px;color:var(--ink);line-height:1.6;word-break:break-word">' + esc(p.text) + '</div>' +
-          '<div style="font-size:11.5px;color:var(--muted-2);margin-top:4px">' + esc(fmtFullTime(p.ts)) + ' · ' + (p.likes || 0) + ' 赞</div>' +
-        '</div>' +
-      '</div>';
-    });
-    box.innerHTML = html;
-  }
-
-  function loadAdminBackups() {
-    var box = $('adminBackups');
-    if (!box) return;
-    aps.admin.backups.list().then(function (res) {
-      var items = (res && res.items) || [];
-      if (!items.length) {
-        box.innerHTML = '<div class="admin-empty">还没有备份。</div>';
-        return;
-      }
-      var html = '';
-      items.slice(0, 10).forEach(function (b) {
-        var when = b.created_at ? new Date(b.created_at * 1000).toLocaleString() : '—';
-        html += '<div class="admin-row"><span class="ar-label">' + esc(when) + '</span><span class="ar-value">' + esc(fmtBytes(b.size || b.bytes || 0)) + '</span></div>';
-      });
-      box.innerHTML = html;
-    }).catch(function () {
-      if (box) box.innerHTML = '<div class="admin-empty">读取失败，刷新后再试。</div>';
-    });
-  }
-
-  function bindAdmin() {
-    var save = $('adminSaveNotify');
-    if (save) save.addEventListener('click', saveAdminSettings);
-    var rf = $('adminRefresh');
-    if (rf) rf.addEventListener('click', loadAdmin);
-    var ep = $('adminExportPosts');
-    if (ep) {
-      ep.addEventListener('click', function () {
-        ep.disabled = true;
-        var r;
-        try { r = aps.shared.exportCSV(SHARED_POSTS); } catch (e) { r = Promise.reject(e); }
-        Promise.resolve(r).then(function () {
-          ep.disabled = false;
-        }).catch(function (e) {
-          ep.disabled = false;
-          toast((e && e.message) || '导出失败');
-        });
-      });
-    }
-    var bk = $('adminBackup');
-    if (bk) bk.addEventListener('click', function () {
-      bk.disabled = true;
-      aps.admin.backups.create().then(function () {
-        bk.disabled = false;
-        toast('备份完成');
-        loadAdminBackups();
-      }).catch(function (e) {
-        bk.disabled = false;
-        toast((e && e.message) || '备份失败');
-      });
-    });
-    var ab = $('adminBack');
-    if (ab) ab.addEventListener('click', function () { goTrip('me', '', true); });
-  }
-
   /* ============ 总装 ============ */
   function reloadMine() {
     try { likedIds = loadLikes(); } catch (e) {}
@@ -4293,6 +4314,9 @@
     }
     if (current === 'mine') {
       try { renderMine(); } catch (e) {}
+    }
+    if (current === 'myPosts') {
+      try { renderMyPosts(); } catch (e) {}
     }
     if (current === 'profile') {
       try { renderProfilePage(); } catch (e) {}
@@ -4342,7 +4366,7 @@
       try { bindPost(); buildPostPick(); } catch (e) {}
       try { bindDetail(); } catch (e) {}
       try { bindMine(); } catch (e) {}
-      try { bindAdmin(); } catch (e) {}
+      try { bindMyPosts(); } catch (e) {}
 
       try { renderAll(); } catch (e) {}
 
@@ -4352,7 +4376,7 @@
           reloadMine();
           try { chat.messages = loadChat(); renderChat(); } catch (e) {}
           renderAll();
-          if (current === 'admin' && (!me || me.role !== 'admin')) goTrip('me', '', false);
+          if (current === 'myPosts' && !me) goTrip('me', '', false);
           if (current === 'mine' && !me) goTrip('me', '', false);
           if (current === 'profile' && !me) goTrip('me', '', false);
         });
