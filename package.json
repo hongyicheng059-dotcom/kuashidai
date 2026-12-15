@@ -7,9 +7,10 @@
     "dev": "vite",
     "predev": "npm run sync:data && npm run build:nav",
     "sync:data": "node scripts/sync-data.mjs",
-    "build": "npm run sync:data && npm run build:nav && npm run build:landing",
+    "build": "npm run sync:data && npm run build:nav && npm run build:landing && npm run stamp:assets",
     "build:landing": "vite build",
     "build:nav": "vite build --config vite.nav.config.js",
+    "stamp:assets": "node scripts/stamp-assets.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
