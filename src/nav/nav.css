@@ -4,5 +4,56 @@
 
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    "HarmonyOS Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+/*
+ * 跨平台统一：nav.css 没有引入 preflight，Windows / 安卓会把 button 渲染成
+ * 系统按钮（灰色描边、ButtonFace 底色、系统字体），这里显式重置掉。
+ */
+.ks-nav,
+.ks-nav * {
+  -webkit-tap-highlight-color: transparent;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+.ks-nav {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ks-tab {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  margin: 0;
+  background: rgba(118, 118, 128, 0.1);
+  background-clip: padding-box;
+  color: #8e8e93;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.ks-tab[aria-selected="true"] {
+  background: transparent;
+  color: #000;
+}
+
+.ks-tab:focus,
+.ks-tab:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.ks-tab svg {
+  display: block;
+  shape-rendering: geometricPrecision;
 }

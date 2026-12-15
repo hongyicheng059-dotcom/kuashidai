@@ -68,12 +68,12 @@ function TabItem({ tab, active, onPress, onJelly }) {
       aria-selected={active}
       aria-label={tab.label}
       onClick={handleClick}
-      className="relative flex h-[52px] flex-1 flex-col items-center justify-center rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-black/10"
+      className="ks-tab relative flex h-[52px] flex-1 flex-col items-center justify-center rounded-2xl"
     >
       {active && (
         <motion.span
           layoutId="activeTab"
-          className="absolute inset-0 rounded-[14px] bg-[#F2F2F7]"
+          className="absolute inset-0 rounded-2xl bg-white"
           transition={SPRING}
         />
       )}
@@ -86,7 +86,7 @@ function TabItem({ tab, active, onPress, onJelly }) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.1"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
           className={`h-[22px] w-[22px] ${active ? 'text-black' : 'text-[#8E8E93]'}`}
@@ -98,7 +98,7 @@ function TabItem({ tab, active, onPress, onJelly }) {
         </motion.svg>
 
         <span
-          className={`text-[10px] tracking-[0.04em] ${
+          className={`text-[11px] tracking-[0.02em] ${
             active ? 'font-semibold text-black' : 'font-medium text-[#8E8E93]'
           }`}
         >
@@ -126,7 +126,7 @@ export default function NavBar({ active, onSelect }) {
         transformOrigin: '50% 100%',
         paddingBottom: 'calc(6px + env(safe-area-inset-bottom, 0px))',
       }}
-      className="pointer-events-auto flex w-full max-w-[520px] items-stretch gap-1 border-t border-[#E5E5EA]/70 bg-white px-2 pt-1.5 sm:rounded-b-[32px]"
+      className="ks-nav pointer-events-auto flex w-full max-w-[520px] items-stretch gap-1 border-t border-[#E5E5EA]/70 bg-white px-2 pt-1.5 sm:rounded-b-[32px]"
     >
       {TABS.map((tab) => (
         <TabItem
